@@ -229,7 +229,7 @@ describe('POST /api/integrations/athlete-houze/report', () => {
 		const res = await call(request())
 
 		expect(res.statusCode).toBe(202)
-		expect(res.body).toEqual({ accepted: true })
+		expect(res.body).toMatchObject({ accepted: true, enrollmentKind: 'canary' })
 		expect(fetchMock).toHaveBeenCalledTimes(1)
 		const [url, init] = fetchMock.mock.calls[0]
 		expect(url).toBe('https://athlete-houze.invalid/api/app-reports')

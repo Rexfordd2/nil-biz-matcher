@@ -17,5 +17,11 @@
       "src": "/((?!api(?:/|$)).*)",
       "dest": "/index.html"
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/integrations/athlete-houze/reconcile",
+      "schedule": "0 9 * * *"
+    }
   ]
 }
