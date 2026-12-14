@@ -12,14 +12,17 @@ import { afterAll, describe, expect, it } from 'vitest'
 describe('athlete-houze report route under native ESM', () => {
 	const root = resolve(__dirname, '../../..')
 	const outDir = mkdtempSync(join(tmpdir(), 'athlete-houze-esm-'))
+	const routes = ['report', 'connect', 'disconnect', 'status', 'reconcile']
 
 	afterAll(() => rmSync(outDir, { recursive: true, force: true }))
 
 	it('loads and answers GET with 405', async () => {
 		await build({
 			entryPoints: [
-				join(root, 'api/integrations/athlete-houze/report.ts'),
+				...routes.map(name => join(root, `api/integrations/athlete-houze/${name}.ts`)),
 				join(root, 'api/_lib/athleteHouzeReporter.ts'),
+				join(root, 'api/_lib/athleteHouzeEnrollment.ts'),
+				join(root, 'api/_lib/athleteHouzePairing.ts'),
 			],
 			outbase: join(root, 'api'),
 			outdir: join(outDir, 'api'),
@@ -49,5 +52,17 @@ describe('athlete-houze report route under native ESM', () => {
 		expect(result.stderr).not.toContain('ERR_MODULE_NOT_FOUND')
 		expect(result.status).toBe(0)
 		expect(JSON.parse(result.stdout)).toEqual({ code: 405, allow: 'POST' })
+
+		// Every Athlete Houze route and its helpers must load under native ESM.
+		for (const name of routes.filter(route => route !== 'report')) {
+			const url = pathToFileURL(join(outDir, `api/integrations/athlete-houze/${name}.js`))
+			const loaded = spawnSync(
+				process.execPath,
+				['--input-type=module', '-e', `const m = await import(${JSON.stringify(url.href)}); process.stdout.write(typeof m.default)`],
+				{ cwd: outDir, encoding: 'utf8', env: { PATH: process.env.PATH } },
+			)
+			expect(loaded.stderr).not.toContain('ERR_MODULE_NOT_FOUND')
+			expect(loaded.stdout).toBe('function')
+		}
 	})
 })

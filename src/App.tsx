@@ -75,6 +75,8 @@ import AuthDebugPanel from './components/AuthDebugPanel'
 import GoogleDebugPanel from './components/GoogleDebugPanel'
 import { goToLogin, goToLogout } from './lib/auth/navigation'
 import ChangePasswordForm from './components/auth/ChangePasswordForm'
+import AthleteHouzePreviewPairingCard from './components/AthleteHouzePreviewPairingCard'
+import AthleteHouzeSharingCard from './components/AthleteHouzeSharingCard'
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean; error?: any }> {
 	constructor(props: { children: ReactNode }) {
@@ -960,6 +962,9 @@ function MainApp({ pathname }: MainAppProps) {
 											<div className="text-white">{cloudAvailable ? 'Enabled' : 'Unavailable'}</div>
 										</div>
 										<ChangePasswordForm />
+										{import.meta.env.VITE_ATHLETE_HOUZE_PREVIEW_PAIRING_ENABLED === 'true'
+											? <AthleteHouzePreviewPairingCard />
+											: <AthleteHouzeSharingCard />}
 									</div>
 								) : (
 									<div className="space-y-4">
