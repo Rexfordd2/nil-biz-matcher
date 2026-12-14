@@ -21,7 +21,7 @@
   "crons": [
     {
       "path": "/api/integrations/athlete-houze/reconcile",
-      "schedule": "*/15 * * * *"
+      "schedule": "0 9 * * *"
     }
   ]
 }
