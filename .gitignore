@@ -126,3 +126,5 @@ smoke-artifacts/
 
 # Local build environment files (machine-specific build IDs/timestamps)
 .env.build
+# Claude Code skill and browser-check output
+.taste-skill/
