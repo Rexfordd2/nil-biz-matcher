@@ -20,11 +20,11 @@ export type SidebarProps = {
 
 export default function Sidebar({ current, onSelect, sections }: SidebarProps) {
 	return (
-		<aside className="bg-surface border border-border rounded-xl p-3 md:p-4 h-full" data-testid="app-sidebar">
+		<aside className="card card-ruled !p-3 md:!p-4 h-full md:sticky md:top-24 md:h-auto" data-testid="app-sidebar">
 			<nav className="space-y-5">
 				{sections.map((section, si) => (
 					<div key={`sec-${si}`}>
-						<div className="text-xs uppercase tracking-wide text-foreground/60 mb-2">{section.title}</div>
+						<div className="eyebrow mb-2 px-3">{section.title}</div>
 						<ul className="space-y-1">
 							{section.items.map(it => (
 								<li key={it.key}>
@@ -32,12 +32,7 @@ export default function Sidebar({ current, onSelect, sections }: SidebarProps) {
 										type="button"
 										data-testid={`nav-${it.key}`}
 										onClick={() => onSelect(it.key, it.path)}
-										className={clsx(
-											'w-full text-left px-3 py-2 rounded-md text-sm',
-											current === it.key
-												? 'bg-mid text-foreground font-semibold'
-												: 'text-foreground/80 hover:bg-mid'
-										)}
+										className={clsx('nav-index-item font-serif text-[15px]')}
 										aria-current={current === it.key ? 'page' : undefined}
 									>
 										{it.label}
