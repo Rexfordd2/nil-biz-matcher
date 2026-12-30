@@ -6,11 +6,30 @@ import {
 	loadFinanceChecklist,
 	saveFinanceChecklist,
 } from '../utils/financeChecklist'
+import MoneyCourse from '../components/family/MoneyCourse'
+import { useFamilySettings } from '../hooks/useFamilySettings'
+import { isMinorsModeOn } from '../utils/familySettings'
+import { GUARDIAN_REVIEW_STEP } from '../data/minorsMode'
+import { FAMILY_PATHS } from '../routes/appRoutes'
+import type { AthleteProfile } from '../types'
+
+type Props = {
+	athlete?: AthleteProfile | null
+	onNavigate?: (path: string) => void
+}
+
+const PROTECT_CARDS: Array<{ code: string; title: string; line: string; path: string; slug: string }> = [
+	{ code: 'Desk 1', title: 'Agent and adviser check', line: 'Red flags to spot and questions to ask before you sign with anyone.', path: FAMILY_PATHS.agentCheck, slug: 'agent-check' },
+	{ code: 'Desk 2', title: 'State high school rules', line: 'What your state allows and a before-you-sign checklist.', path: FAMILY_PATHS.stateRules, slug: 'state-rules' },
+	{ code: 'Desk 3', title: 'Family brief', line: 'A printable summary for parents and guardians to keep.', path: FAMILY_PATHS.familyBrief, slug: 'family-brief' },
+]
 
 /** The NIL Hub page introduces NIL basics and links to deeper resources,
  *  including the Skool community, NIL education articles, and rules/guidelines.
  */
-export default function NILHub() {
+export default function NILHub({ athlete, onNavigate }: Props) {
+	const [family] = useFamilySettings()
+	const minorsMode = isMinorsModeOn(family, athlete?.schoolLevel)
 	const [checklist, setChecklist] = useState<FinanceChecklistState>(() => loadFinanceChecklist())
 
 	useEffect(() => {
@@ -54,11 +73,44 @@ export default function NILHub() {
 							<label htmlFor={`finance-check-${item.key}`}>{item.label}</label>
 						</li>
 					))}
+					{minorsMode && (
+						<li className="flex items-start gap-2" data-testid="finance-guardian-step">
+							<span aria-hidden="true" className="mt-0.5 text-brand-brassDeep">§</span>
+							<span>{GUARDIAN_REVIEW_STEP.label}</span>
+						</li>
+					)}
 				</ul>
 				<p className="text-xs text-gray-400 mt-3">
 					This is educational preparation only — not legal, tax, accounting, or investment advice.
 					Ask a qualified professional when income begins.
 				</p>
+			</section>
+
+			<div className="mb-8">
+				<MoneyCourse minorsMode={minorsMode} />
+			</div>
+
+			<section className="mb-8 space-y-3" data-testid="nil-protect-yourself">
+				<div>
+					<div className="eyebrow">Family & protection</div>
+					<h2 className="text-2xl font-semibold">Protect yourself before you sign</h2>
+				</div>
+				<div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+					{PROTECT_CARDS.map((c) => (
+						<button
+							key={c.slug}
+							type="button"
+							onClick={() => onNavigate?.(c.path)}
+							disabled={!onNavigate}
+							data-testid={`nil-protect-${c.slug}`}
+							className="card card-ruled text-left p-4 hover:border-brand-brass transition-colors"
+						>
+							<div className="eyebrow">{c.code}</div>
+							<div className="font-serif text-lg text-slate-900 mt-1">{c.title}</div>
+							<p className="text-sm text-slate-700 mt-1">{c.line}</p>
+						</button>
+					))}
+				</div>
 			</section>
 
 			<section className="mb-8">
