@@ -35,6 +35,7 @@ export type AppTab =
 	| 'Recruiting'
 	| 'Recruiting Board'
 	| 'Recruiting Blast'
+	| 'Recruiting Desk'
 	| 'Settings'
 	| 'Extras'
 	| 'Network'
@@ -59,6 +60,7 @@ export const APP_ROUTES: readonly AppRouteDef[] = [
 	{ path: '/app/recruiting/search', tab: 'Recruiting', destination: 'recruiting' },
 	{ path: '/app/recruiting/board', tab: 'Recruiting Board', destination: 'recruiting' },
 	{ path: '/app/recruiting/blast', tab: 'Recruiting Blast', destination: 'recruiting' },
+	{ path: '/app/recruiting/desk', tab: 'Recruiting Desk', destination: 'recruiting' },
 
 	{ path: '/app/network', tab: 'Network', destination: 'network' },
 
@@ -147,6 +149,21 @@ export const OPPORTUNITIES_SUBNAV: readonly OpportunitiesSubnavItem[] = [
 	{ path: '/app/opportunities/matches', label: 'Matches', tab: 'Matches' },
 	{ path: '/app/opportunities/deals', label: 'Deals', tab: 'Deals' },
 	{ path: '/app/opportunities/events', label: 'Events', tab: 'Events' },
+]
+
+export type RecruitingSubnavItem = {
+	path: string
+	label: string
+	tab: AppTab
+	/** Stable suffix for data-testid="recruiting-subnav-<key>". */
+	key: string
+}
+
+export const RECRUITING_SUBNAV: readonly RecruitingSubnavItem[] = [
+	{ path: '/app/recruiting/search', label: 'Program search', tab: 'Recruiting', key: 'search' },
+	{ path: '/app/recruiting/desk', label: 'Recruiting Desk', tab: 'Recruiting Desk', key: 'desk' },
+	{ path: '/app/recruiting/board', label: 'Board', tab: 'Recruiting Board', key: 'board' },
+	{ path: '/app/recruiting/blast', label: 'Blast', tab: 'Recruiting Blast', key: 'blast' },
 ]
 
 /** Family and protection tools (Learn area). */

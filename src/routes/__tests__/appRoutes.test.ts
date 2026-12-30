@@ -4,6 +4,7 @@ import {
 	FAMILY_PATHS,
 	LEARN_SUBNAV,
 	pathForTab,
+	RECRUITING_SUBNAV,
 	resolveAppPath,
 	UNKNOWN_APP_FALLBACK,
 } from '../appRoutes'
@@ -52,6 +53,18 @@ describe('appRoutes resolveAppPath', () => {
 		expect(r.redirectTo).toBe(UNKNOWN_APP_FALLBACK)
 		expect(r.destination).toBe('today')
 		expect(r.known).toBe(false)
+	})
+
+	it('maps the recruiting desk and lists every recruiting tool in the subnav', () => {
+		expect(resolveAppPath('/app/recruiting/desk')).toMatchObject({
+			tab: 'Recruiting Desk',
+			destination: 'recruiting',
+			known: true,
+		})
+		expect(pathForTab('Recruiting Desk')).toBe('/app/recruiting/desk')
+		for (const item of RECRUITING_SUBNAV) {
+			expect(resolveAppPath(item.path)).toMatchObject({ tab: item.tab, destination: 'recruiting', known: true })
+		}
 	})
 
 	it('pathForTab and destinationForPath stay aligned', () => {

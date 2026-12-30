@@ -25,7 +25,8 @@ const PROTECTED_LITERALS = [
 	'events.store',
 	'recruiting.coaches',
 	'recruiting.clips',
-	'recruiting.outreach'
+	'recruiting.outreach',
+	'recruiting_desk.store.v1'
 ]
 
 function walk(dir: string, files: string[] = []): string[] {
