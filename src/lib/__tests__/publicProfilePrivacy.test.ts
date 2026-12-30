@@ -160,3 +160,11 @@ describe('publicProfilePrivacy', () => {
 		expect(src.includes('associatedCollective')).toBe(true)
 	})
 })
+
+describe('minor-safe visibility', () => {
+	it('hides city and outbound social links only in minors mode', async () => {
+		const { getMinorSafeVisibility } = await import('../publicProfilePrivacy')
+		expect(getMinorSafeVisibility(true)).toEqual({ showLocation: false, showSocialLinks: false })
+		expect(getMinorSafeVisibility(false)).toEqual({ showLocation: true, showSocialLinks: true })
+	})
+})
