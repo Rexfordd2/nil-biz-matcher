@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
 	destinationForPath,
+	FAMILY_PATHS,
+	LEARN_SUBNAV,
 	pathForTab,
 	RECRUITING_SUBNAV,
 	resolveAppPath,
@@ -69,5 +71,15 @@ describe('appRoutes resolveAppPath', () => {
 		expect(pathForTab('Recruiting Blast')).toBe('/app/recruiting/blast')
 		expect(destinationForPath('/app/learn/guidelines')).toBe('learn')
 		expect(destinationForPath('/app/today/welcome')).toBe('today')
+	})
+
+	it('maps the family and protection pages under Learn', () => {
+		expect(resolveAppPath(FAMILY_PATHS.agentCheck)).toMatchObject({ tab: 'Agent Check', destination: 'learn', known: true })
+		expect(resolveAppPath(FAMILY_PATHS.stateRules)).toMatchObject({ tab: 'State Rules', destination: 'learn', known: true })
+		expect(resolveAppPath(FAMILY_PATHS.familyBrief)).toMatchObject({ tab: 'Family Brief', destination: 'learn', known: true })
+		expect(pathForTab('Family Brief')).toBe('/app/learn/family-brief')
+		for (const item of LEARN_SUBNAV) {
+			expect(resolveAppPath(item.path)).toMatchObject({ tab: item.tab, destination: 'learn', known: true })
+		}
 	})
 })

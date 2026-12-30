@@ -81,6 +81,13 @@ import { goToLogin, goToLogout } from './lib/auth/navigation'
 import ChangePasswordForm from './components/auth/ChangePasswordForm'
 import AthleteHouzePreviewPairingCard from './components/AthleteHouzePreviewPairingCard'
 import AthleteHouzeSharingCard from './components/AthleteHouzeSharingCard'
+import LearnSubnav from './components/family/LearnSubnav'
+import GuardianBanner from './components/family/GuardianBanner'
+import AgentCheck from './components/family/AgentCheck'
+import StateRulesLookup from './components/family/StateRulesLookup'
+import FamilyBrief from './components/family/FamilyBrief'
+import FamilyToolsCard from './components/family/FamilyToolsCard'
+import { FAMILY_PATHS } from './routes/appRoutes'
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean; error?: any }> {
 	constructor(props: { children: ReactNode }) {
@@ -402,6 +409,10 @@ function MainApp({ pathname }: MainAppProps) {
 			</ToastProvider>
 		)
 	}
+
+	// Profile used by the family and protection tools (same source as Network and Career Studio).
+	const familyAthlete: AthleteProfile | null = ((currentUser ? autosave.initialProfile : anonDraft.initialProfile) || athlete) ?? null
+	const guardianBannerTabs: Tab[] = ['NIL Hub', 'Guidelines', 'Agent Check', 'State Rules']
 
 	return (
 		<ToastProvider>
@@ -887,6 +898,9 @@ function MainApp({ pathname }: MainAppProps) {
 							onReturnToday={() => goToTab('Dashboard')}
 						/>
 					)}
+					{tab === 'Network' && (
+						<FamilyToolsCard onNavigate={goToPath} schoolLevel={familyAthlete?.schoolLevel} testId="network-family-tools" />
+					)}
 
 					{tab === 'Career Studio' && (
 						<CareerStudioFoundation
@@ -947,13 +961,45 @@ function MainApp({ pathname }: MainAppProps) {
 						)
 					)}
 
+					{activeDestination === 'learn' && (
+						<div className="space-y-3">
+							<LearnSubnav currentPath={pathname} onNavigate={goToPath} />
+							{guardianBannerTabs.includes(tab) && <GuardianBanner schoolLevel={familyAthlete?.schoolLevel} />}
+						</div>
+					)}
+
 					{tab === 'Resources' && <Resources onGoVendors={() => goToTab('Vendor Directory')} />}
 
 					{tab === 'Guidelines' && <Guidelines />}
 
-					{tab === 'NIL Hub' && <NILHub />}
+					{tab === 'NIL Hub' && <NILHub athlete={familyAthlete} onNavigate={goToPath} />}
 
 					{tab === 'Vendor Directory' && <VendorDirectory />}
+
+					{tab === 'Agent Check' && (
+						<AgentCheck
+							schoolLevel={familyAthlete?.schoolLevel}
+							onOpenStateRules={() => goToPath(FAMILY_PATHS.stateRules)}
+							onOpenFamilyBrief={() => goToPath(FAMILY_PATHS.familyBrief)}
+						/>
+					)}
+
+					{tab === 'State Rules' && (
+						<StateRulesLookup
+							schoolLevel={familyAthlete?.schoolLevel}
+							location={familyAthlete?.location}
+							onOpenAgentCheck={() => goToPath(FAMILY_PATHS.agentCheck)}
+							onOpenFamilyBrief={() => goToPath(FAMILY_PATHS.familyBrief)}
+						/>
+					)}
+
+					{tab === 'Family Brief' && (
+						<FamilyBrief
+							athlete={familyAthlete}
+							onOpenStateRules={() => goToPath(FAMILY_PATHS.stateRules)}
+							onOpenAgentCheck={() => goToPath(FAMILY_PATHS.agentCheck)}
+						/>
+					)}
 
 					{tab === 'Settings' && (
 						<div className="space-y-6">
@@ -1016,6 +1062,12 @@ function MainApp({ pathname }: MainAppProps) {
 									</div>
 								)}
 							</div>
+							<FamilyToolsCard
+								onNavigate={goToPath}
+								schoolLevel={familyAthlete?.schoolLevel}
+								showSwitch
+								testId="settings-family-tools"
+							/>
 						</div>
 					)}
 

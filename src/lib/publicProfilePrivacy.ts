@@ -49,3 +49,21 @@ export function getPublicAvailabilityLabels(athlete: AthleteProfile): string[] {
 		.map((w) => (w.label || '').trim())
 		.filter(Boolean)
 }
+
+export type MinorSafeVisibility = {
+	/** City or town on the public preview and PDF */
+	showLocation: boolean
+	/** Outbound social profile links (handles still show) */
+	showSocialLinks: boolean
+}
+
+/**
+ * Stricter defaults for athletes in minors' mode: no city and no outbound social links
+ * on the public preview or its PDF. Adults keep the existing behavior.
+ */
+export function getMinorSafeVisibility(minorsMode: boolean): MinorSafeVisibility {
+	return {
+		showLocation: !minorsMode,
+		showSocialLinks: !minorsMode,
+	}
+}
