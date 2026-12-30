@@ -1,10 +1,14 @@
-import { StrictMode } from 'react'
+import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
 import RootRouter from './routes/RootRouter'
 import './index.css'
 import { AuthProvider } from './context/AuthContext'
 import { normalizeError } from './lib/normalizeError'
 import { initAnonIdentity } from './lib/anonIdentity'
+
+// Agent mode loads only when its build switch is on. See docs/agent-mode.md.
+const AgentModePanel =
+	import.meta.env.VITE_AGENT_MODE_ENABLED === 'true' ? lazy(() => import('./agentMode/AgentModePanel')) : null
 
 // Initialize anonymous identity at app start
 initAnonIdentity()
@@ -54,6 +58,11 @@ try {
 		<StrictMode>
 			<AuthProvider>
 				<RootRouter />
+				{AgentModePanel ? (
+					<Suspense fallback={null}>
+						<AgentModePanel />
+					</Suspense>
+				) : null}
 			</AuthProvider>
 		</StrictMode>
 	)
