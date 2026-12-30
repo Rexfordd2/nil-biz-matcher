@@ -11,15 +11,22 @@ body {
   margin: 0;
 }
 
-/* Base light theme defaults */
+/* Base theme: the reading room */
 @layer base {
   body {
-    @apply bg-slate-50 text-slate-900;
+    @apply bg-background text-slate-900 font-sans antialiased;
     font-feature-settings: "ss01" on, "ss02" on;
+    background-image:
+      radial-gradient(ellipse 120% 60% at 50% -10%, rgba(176, 141, 87, 0.10), transparent 60%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 320px);
+    background-attachment: fixed;
   }
-  h1, .h1 { @apply text-2xl font-semibold leading-tight text-slate-900; }
-  h2, .h2 { @apply text-lg font-semibold text-slate-900; }
-  label, .label { @apply text-xs font-medium text-slate-700; }
+  h1, .h1 { @apply font-serif text-[1.75rem] font-semibold leading-tight tracking-tight text-slate-900; }
+  h2, .h2 { @apply font-serif text-xl font-semibold text-slate-900; }
+  h3, .h3 { @apply font-serif; }
+  label, .label { @apply text-xs font-semibold tracking-wide text-slate-700; }
+  ::selection { background: rgba(176, 141, 87, 0.28); }
+  :focus-visible { outline: 2px solid #B08D57; outline-offset: 2px; }
 }
 
 /* Containers and sections */
@@ -30,48 +37,111 @@ body {
   @apply flex flex-col space-y-6;
 }
 
-/* Card primitive */
+/* Card primitive: heavy card stock with a hairline inner rule */
 .card {
-  @apply bg-white text-black border border-slate-200 rounded-2xl shadow-sm p-6;
+  @apply relative bg-surface text-slate-900 border border-border rounded-xl shadow-paper p-6;
+}
+.card-ruled::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(176, 141, 87, 0.22);
+  border-radius: 0.55rem;
+  pointer-events: none;
+}
+
+/* Typographic helpers */
+.eyebrow {
+  @apply text-[11px] font-semibold uppercase text-brand-brassDeep;
+  letter-spacing: 0.16em;
+}
+.rule-double {
+  height: 4px;
+  border-top: 1px solid rgba(176, 141, 87, 0.65);
+  border-bottom: 1px solid rgba(176, 141, 87, 0.35);
+}
+.ink-link {
+  @apply text-brand-navy underline decoration-brand-brass/60 underline-offset-4 hover:decoration-brand-brass;
 }
 
 /* Button primitives */
 .btn {
-  @apply inline-flex items-center justify-center rounded-xl px-4 py-2 min-h-10 text-sm font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed;
+  @apply inline-flex items-center justify-center rounded-lg px-4 py-2 min-h-10 text-sm font-semibold tracking-wide transition duration-150 disabled:opacity-50 disabled:cursor-not-allowed active:translate-y-px;
 }
 .btn-primary {
-	@apply bg-slate-900 text-white hover:bg-slate-800;
+  @apply bg-brand-navy text-[#FBF7EE] shadow-sm hover:bg-slate-800;
+  box-shadow: inset 0 -2px 0 rgba(176, 141, 87, 0.85), 0 1px 2px rgba(14, 35, 71, 0.25);
 }
 .btn-ghost {
-  @apply bg-transparent text-slate-700 hover:bg-slate-100;
+  @apply bg-transparent text-slate-700 hover:bg-mid;
 }
 .btn-secondary {
-  @apply bg-white text-slate-900 border border-slate-300 hover:bg-slate-50;
+  @apply bg-surface text-slate-900 border border-slate-300 hover:border-brand-brass hover:bg-slate-50;
 }
 
 /* Badges */
 .badge {
-  @apply inline-flex items-center gap-2 rounded-md px-2.5 py-1 text-xs font-bold;
+  @apply inline-flex items-center gap-2 rounded px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider;
 }
-.badge-perfect { @apply bg-fit-perfect/15 text-fit-perfect ring-1 ring-fit-perfect/30; }
-.badge-good { @apply bg-fit-good/15 text-fit-good ring-1 ring-fit-good/30; }
-.badge-stretch { @apply bg-fit-stretch/15 text-fit-stretch ring-1 ring-fit-stretch/30; }
-.badge-poor { @apply bg-fit-poor/15 text-fit-poor ring-1 ring-fit-poor/30; }
+.badge-perfect { @apply bg-fit-perfect/10 text-fit-perfect ring-1 ring-fit-perfect/30; }
+.badge-good { @apply bg-fit-good/10 text-fit-good ring-1 ring-fit-good/30; }
+.badge-stretch { @apply bg-fit-stretch/10 text-fit-stretch ring-1 ring-fit-stretch/30; }
+.badge-poor { @apply bg-fit-poor/10 text-fit-poor ring-1 ring-fit-poor/30; }
 
-.level-local { @apply bg-brand-red/15 text-brand-red ring-1 ring-brand-red/30; }
-.level-regional { @apply bg-blue-500/15 text-blue-400 ring-1 ring-blue-500/30; }
-.level-national { @apply bg-purple-500/15 text-purple-400 ring-1 ring-purple-500/30; }
+.level-local { @apply bg-brand-navy/10 text-brand-navy ring-1 ring-brand-navy/25; }
+.level-regional { @apply bg-fit-good/10 text-fit-good ring-1 ring-fit-good/30; }
+.level-national { @apply bg-brand-oxblood/10 text-brand-oxblood ring-1 ring-brand-oxblood/25; }
 
-.headline { /* keep existing class name but align to new typographic scale */
-  @apply text-slate-900 font-semibold tracking-tight;
+.headline { /* keep existing class name; now the collegiate serif */
+  @apply font-serif text-slate-900 font-semibold tracking-tight;
 }
 .subtle {
   @apply text-slate-600;
 }
 
 .red-glow {
-  /* compatibility name; neutral glow in light */
-  box-shadow: 0 0 0 2px rgba(51, 65, 85, 0.2), 0 0 16px rgba(15, 23, 42, 0.15);
+  /* compatibility name; now a brass edge */
+  box-shadow: inset 0 -2px 0 rgba(176, 141, 87, 0.9), 0 0 0 1px rgba(176, 141, 87, 0.35), 0 6px 16px -6px rgba(14, 35, 71, 0.35);
+}
+
+/* Navigation: library index tabs */
+.nav-index-item {
+  @apply relative w-full text-left px-3 py-2 rounded-md text-sm text-slate-700 transition-colors hover:bg-mid hover:text-slate-900;
+}
+.nav-index-item[aria-current="page"] {
+  @apply bg-mid text-slate-900 font-semibold;
+}
+.nav-index-item[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 2px;
+  background: #B08D57;
+  animation: brass-in 260ms ease-out;
+}
+.nav-tab-item {
+  @apply relative text-[10px] leading-tight px-1 pt-2 pb-2.5 rounded-md text-slate-600 transition-colors;
+}
+.nav-tab-item[aria-current="page"] {
+  @apply text-brand-navy font-semibold;
+}
+.nav-tab-item[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 25%;
+  right: 25%;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 2px;
+  background: #B08D57;
+  animation: brass-in 260ms ease-out;
+}
+@keyframes brass-in {
+  from { transform: scaleX(0.2); opacity: 0; }
+  to { transform: scaleX(1); opacity: 1; }
 }
 
 .fade-in {
@@ -82,22 +152,42 @@ body {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Light theme overrides for legacy gray/white text utilities used in components */
+@media (prefers-reduced-motion: reduce) {
+  .fade-in,
+  .nav-index-item[aria-current="page"]::before,
+  .nav-tab-item[aria-current="page"]::after {
+    animation: none;
+  }
+}
+
+/* Light theme overrides for legacy dark-theme utilities still used in components */
 .light-theme .text-white {
-  color: #0f172a; /* slate-900 */
+  color: #13203B; /* ink navy */
 }
+.light-theme .text-gray-100,
 .light-theme .text-gray-200 {
-  color: #334155; /* slate-700 */
+  color: #34405A;
 }
-.light-theme .text-gray-300 {
-  color: #475569; /* slate-600 */
-}
+.light-theme .text-gray-300,
 .light-theme .text-gray-400 {
-  color: #475569; /* slate-600 */
+  color: #4D5466;
 }
-/* Ensure dark buttons keep white text even in light theme override contexts */
-.light-theme .btn-primary {
-  color: #fff;
+.light-theme .text-green-300,
+.light-theme .text-green-400 { color: #2F6B45; }
+.light-theme .text-amber-100,
+.light-theme .text-amber-200,
+.light-theme .text-amber-300,
+.light-theme .text-amber-400 { color: #8A5A0F; }
+.light-theme .text-red-300,
+.light-theme .text-red-400 { color: #7A1F2B; }
+/* Dark buttons and dark chips keep light text inside the override context */
+.light-theme .btn-primary,
+.light-theme .btn-primary .text-white,
+.light-theme [class*="bg-brand-navy"].text-white,
+.light-theme [class*="bg-slate-9"].text-white,
+.light-theme [class*="bg-slate-8"].text-white,
+.light-theme [class*="bg-black"].text-white {
+  color: #FBF7EE;
 }
 
 /* Forms */
@@ -105,13 +195,13 @@ body {
 input.ui-input,
 select.ui-input,
 textarea.ui-input {
-  @apply w-full bg-white text-slate-900 border border-slate-300 rounded-xl px-3 py-2
-		focus:outline-none focus:ring-2 focus:ring-slate-400 focus:border-slate-400;
+  @apply w-full bg-surface text-slate-900 border border-slate-300 rounded-lg px-3 py-2 placeholder:text-slate-400
+		focus:outline-none focus:ring-2 focus:ring-brand-brass/40 focus:border-brand-brass;
 }
 
 /* Tables */
 .table thead th {
-  @apply text-xs font-semibold uppercase tracking-wide text-black/70;
+  @apply text-[11px] font-semibold uppercase tracking-widest text-brand-brassDeep;
 }
 .table th,
 .table td {

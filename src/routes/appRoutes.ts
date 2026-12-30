@@ -118,11 +118,11 @@ export const SECONDARY_NAV: readonly NavItem[] = [
 export function getAppNavSections(): Array<{ title: string; items: Array<{ key: string; label: string; path: string }> }> {
 	return [
 		{
-			title: 'Primary',
+			title: 'Your Roster',
 			items: PRIMARY_NAV.map(n => ({ key: n.destination, label: n.label, path: n.path })),
 		},
 		{
-			title: 'Secondary',
+			title: 'Reference Desk',
 			items: SECONDARY_NAV.map(n => ({ key: n.destination, label: n.label, path: n.path })),
 		},
 	]

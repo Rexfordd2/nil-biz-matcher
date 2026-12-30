@@ -32,6 +32,8 @@ import Guidelines from './components/Guidelines'
 import RecruitingBoard from './components/RecruitingBoard'
 import RecruitingBlast from './components/RecruitingBlast'
 import Sidebar from './components/Sidebar'
+import { Wordmark } from './components/brand/Crest'
+import PageMasthead from './components/brand/PageMasthead'
 import RecruitingV2 from './components/RecruitingV2'
 import SignUp from './components/auth/SignUp'
 import SignUpSupabase from './components/auth/SignUpSupabase'
@@ -407,31 +409,23 @@ function MainApp({ pathname }: MainAppProps) {
 			{/* Beta waitlist modal */}
 			{isBetaMode() && <BetaWaitlistModal open={waitlistOpen} onClose={() => setWaitlistOpen(false)} />}
 			<div className="min-h-screen bg-background light-theme">
-				<header className="sticky top-0 z-10 border-b border-border bg-background/80 backdrop-blur">
-					<div className="mx-auto max-w-6xl px-4 md:px-6 py-4 flex items-center justify-between">
-						<div className="flex items-center gap-3">
-							<div className="w-8 h-8 rounded-lg bg-brand-red shadow-glow overflow-hidden">
-								<img
-									src="/nil-roster-logo.png"
-									alt="NIL Roster Logo"
-									className="w-full h-full object-cover"
-									onError={(e) => {
-										;(e.currentTarget as HTMLImageElement).style.display = 'none'
-									}}
-								/>
-							</div>
-							<h1 className="headline text-2xl">NIL Roster</h1>
-						</div>
+				<header className="sticky top-0 z-10 bg-background/85 backdrop-blur">
+					<div className="mx-auto max-w-6xl px-4 md:px-6 py-3 md:py-4 flex items-center justify-between gap-3">
+						<Wordmark />
 						<div className="relative flex flex-col items-end gap-1">
-							<div className="text-xs">
+							<div className="flex items-center gap-2 text-[11px] text-slate-500">
 								{cloudAvailable ? (
-									<span className="text-green-300">Cloud sync: Available</span>
+									<span className="inline-flex items-center gap-1.5 text-green-300">
+										<span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-fit-perfect" />
+										Cloud sync: Available
+									</span>
 								) : (
-									<span className="text-amber-300">Cloud sync unavailable</span>
+									<span className="inline-flex items-center gap-1.5 text-amber-300">
+										<span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-fit-stretch" />
+										Cloud sync unavailable
+									</span>
 								)}
-							</div>
-							<div className="text-xs text-black">
-								{`Build: ${BUILD_ID}`}
+								<span className="hidden sm:inline text-slate-400">{`Build: ${BUILD_ID}`}</span>
 							</div>
 							{!currentUser && (
 								<Button 
@@ -456,12 +450,12 @@ function MainApp({ pathname }: MainAppProps) {
 									<button
 										type="button"
 										onClick={() => setUserMenuOpen(v => !v)}
-										className="text-white bg-mid border border-border rounded-md px-3 py-1 hover:bg-mid/80"
+										className="max-w-[11rem] truncate text-sm text-slate-800 bg-surface border border-border rounded-full px-3 py-1 hover:border-brand-brass"
 									>
 										{currentUser?.fullName || 'User'}
 									</button>
 									{userMenuOpen && (
-										<div className="absolute right-0 mt-2 w-44 bg-background border border-border rounded-md shadow-lg overflow-hidden">
+										<div className="absolute right-0 top-full mt-2 w-44 bg-surface border border-border rounded-lg shadow-paper overflow-hidden z-20">
 											<button className="w-full text-left px-3 py-2 text-gray-200 hover:bg-mid" onClick={() => { setUserMenuOpen(false); goToTab('Athlete') }}>Profile</button>
 											<button className="w-full text-left px-3 py-2 text-gray-200 hover:bg-mid" onClick={() => { setUserMenuOpen(false); goToTab('Settings') }}>Settings</button>
 											<button className="w-full text-left px-3 py-2 text-gray-200 hover:bg-mid" onClick={handleLogout}>Log out</button>
@@ -471,8 +465,9 @@ function MainApp({ pathname }: MainAppProps) {
 							) : null}
 						</div>
 					</div>
+					<div className="rule-double" aria-hidden="true" />
 				</header>
-				<main className="mx-auto max-w-6xl px-4 md:px-6 pt-6 pb-24 md:pb-6">
+				<main className="mx-auto max-w-6xl px-4 md:px-6 pt-6 pb-28 md:pb-8 fade-in">
 					{/* Google Debug Panel */}
 					<GoogleDebugPanel />
 					
@@ -525,7 +520,8 @@ function MainApp({ pathname }: MainAppProps) {
 								sections={getAppNavSections()}
 							/>
 						</div>
-						<div className="space-y-6">
+						<div className="space-y-6 min-w-0">
+					<PageMasthead destination={activeDestination} />
 					{tab === 'Welcome' && (
 						<Welcome
 							onStartProfile={() => goToTab('Athlete')}
@@ -1017,19 +1013,15 @@ function MainApp({ pathname }: MainAppProps) {
 				</main>
 
 				{/* Mobile bottom navigation — same destination definitions as desktop */}
-				<nav className="md:hidden fixed bottom-0 left-0 right-0 z-20 border-t border-border bg-background/95 backdrop-blur" data-testid="mobile-bottom-nav">
-					<div className="grid grid-cols-7 gap-0.5 px-1 py-2">
+				<nav className="md:hidden fixed bottom-0 left-0 right-0 z-20 border-t border-brand-brass/40 bg-surface/95 backdrop-blur pb-[env(safe-area-inset-bottom)]" data-testid="mobile-bottom-nav">
+					<div className="grid grid-cols-7 gap-0.5 px-1 py-1.5">
 						{PRIMARY_NAV.map(item => (
 							<button
 								key={item.destination}
 								type="button"
 								data-testid={`mobile-nav-${item.destination}`}
 								onClick={() => goToDestination(item.destination, item.path)}
-								className={`text-[10px] leading-tight px-1 py-2 rounded-md ${
-									activeDestination === item.destination
-										? 'bg-mid text-white'
-										: 'text-gray-300 hover:bg-mid/60'
-								}`}
+								className="nav-tab-item"
 								aria-current={activeDestination === item.destination ? 'page' : undefined}
 							>
 								{item.destination === 'opportunities'
@@ -1045,7 +1037,7 @@ function MainApp({ pathname }: MainAppProps) {
 							data-testid="nav-more-button"
 							type="button"
 							onClick={() => setMobileMenuOpen(true)}
-							className="text-[10px] leading-tight px-1 py-2 rounded-md text-gray-300 hover:bg-mid/60"
+							className="nav-tab-item"
 						>
 							More
 						</button>
@@ -1055,10 +1047,10 @@ function MainApp({ pathname }: MainAppProps) {
 				{/* Mobile full menu overlay — same destination definitions as desktop */}
 				{mobileMenuOpen && (
 					<div className="md:hidden fixed inset-0 z-30">
-						<div className="absolute inset-0 bg-black/60" onClick={() => setMobileMenuOpen(false)} />
-						<div className="absolute bottom-0 left-0 right-0 max-h-[75vh] overflow-y-auto bg-background border-t border-border rounded-t-2xl p-4">
+						<div className="absolute inset-0 bg-slate-950/50" onClick={() => setMobileMenuOpen(false)} />
+						<div className="absolute bottom-0 left-0 right-0 max-h-[75vh] overflow-y-auto bg-background border-t-2 border-brand-brass/60 rounded-t-2xl p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
 							<div className="flex items-center justify-between mb-3">
-								<div className="text-sm uppercase tracking-wide text-foreground/60">Menu</div>
+								<div className="eyebrow">Index</div>
 								<button
 									type="button"
 									onClick={() => setMobileMenuOpen(false)}
@@ -1070,16 +1062,17 @@ function MainApp({ pathname }: MainAppProps) {
 							<div className="space-y-5">
 								{getAppNavSections().map(section => (
 									<div key={section.title}>
-										<div className="text-xs uppercase tracking-wide text-foreground/60 mb-2">{section.title}</div>
+										<div className="eyebrow mb-2">{section.title}</div>
 										<div className="grid grid-cols-2 gap-2">
 											{section.items.map(item => (
 												<button
 													key={item.key}
 													type="button"
 													data-testid={`mobile-menu-${item.key}`}
-													className={`px-3 py-2 rounded-md text-left ${
-														activeDestination === item.key ? 'bg-mid text-white font-semibold' : 'bg-surface'
+													className={`px-3 py-2.5 rounded-lg text-left border font-serif ${
+														activeDestination === item.key ? 'bg-mid border-brand-brass/60 text-slate-900 font-semibold' : 'bg-surface border-border text-slate-800'
 													}`}
+													aria-current={activeDestination === item.key ? 'page' : undefined}
 													onClick={() => {
 														setMobileMenuOpen(false)
 														goToDestination(item.key, item.path)
