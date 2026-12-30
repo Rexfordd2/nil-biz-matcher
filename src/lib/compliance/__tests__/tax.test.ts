@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { clampPercent, computeTaxSummary, quarterlyDatesFor, yearsWithIncome } from '../tax'
+import { form1099ThresholdFor } from '../nilRules'
 import { deal } from './fixtures'
 
 describe('tax set-aside and 1099 tracker', () => {
@@ -36,10 +37,25 @@ describe('tax set-aside and 1099 tracker', () => {
 		expect(clampPercent('abc')).toBe(25)
 	})
 
+	it('uses the $2,000 1099 line for 2026 payments and $600 before 2026', () => {
+		expect(form1099ThresholdFor(2025)).toBe(600)
+		expect(form1099ThresholdFor(2026)).toBe(2000)
+		expect(form1099ThresholdFor(2027)).toBe(2000)
+		const bean2026 = computeTaxSummary(deals, 2026).payers.find(p => p.payerName === 'Bean Co')!
+		expect(bean2026).toMatchObject({ total: 700, likely1099: false })
+		const bean2025 = computeTaxSummary(deals, 2025).payers.find(p => p.payerName === 'Bean Co')!
+		expect(bean2025).toMatchObject({ total: 999, likely1099: true })
+		const big = computeTaxSummary(
+			[deal({ id: 'e', brandName: 'Big Co', payments: [{ date: '2026-02-01', amount: 2000, currency: 'USD', incomeCategory: 'services' }] })],
+			2026
+		).payers[0]
+		expect(big).toMatchObject({ likely1099: true, likelyForm: '1099-NEC' })
+	})
+
 	it('lists which payers usually send a 1099', () => {
 		const payers = computeTaxSummary(deals, 2026).payers
 		const bean = payers.find(p => p.payerName === 'Bean Co')!
-		expect(bean).toMatchObject({ total: 700, likely1099: true, likelyForm: '1099-NEC', inKind: 300 })
+		expect(bean).toMatchObject({ total: 700, likely1099: false, inKind: 300 })
 		expect(payers.find(p => p.payerName === 'Shoe Co')!.likely1099).toBe(false)
 		const abroad = payers.find(p => p.payerName === 'Abroad Ltd')!
 		expect(abroad).toMatchObject({ outsideUS: true, likely1099: false })

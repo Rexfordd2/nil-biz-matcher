@@ -4,7 +4,7 @@ import type { ComplianceLog } from '../../lib/compliance/complianceLog'
 import { agreementDateOf } from '../../lib/compliance/disclosure'
 import { formatDate, isIsoDate, yearOf } from '../../lib/compliance/dates'
 import { formatUsd, safeAmount } from '../../lib/compliance/money'
-import { IRS_URL, RULES_CHECKED_LABEL } from '../../lib/compliance/nilRules'
+import { IRS_URL, RULES_CHECKED_LABEL, form1099ThresholdFor } from '../../lib/compliance/nilRules'
 import { REVIEW_STATUS_LABELS, readReviewStatus } from '../../lib/compliance/selfCheck'
 import type { TaxSummary } from '../../lib/compliance/tax'
 
@@ -112,7 +112,7 @@ const ComplianceLogPrint = forwardRef<HTMLDivElement, Props>(function Compliance
 				<div className="mt-2 text-[9.5pt]">
 					<div className="font-semibold">Payers who usually send a 1099</div>
 					{tax.payers.filter(p => p.likely1099).length === 0 ? (
-						<div className="text-[#4D5466]">None at or over $600 this year.</div>
+						<div className="text-[#4D5466]">None at or over {formatUsd(form1099ThresholdFor(tax.year))} this year.</div>
 					) : (
 						<ul className="list-disc pl-5">
 							{tax.payers.filter(p => p.likely1099).map(p => (

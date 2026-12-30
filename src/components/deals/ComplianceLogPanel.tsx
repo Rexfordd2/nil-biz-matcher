@@ -11,7 +11,7 @@ import {
 } from '../../lib/compliance/complianceLog'
 import { formatDate } from '../../lib/compliance/dates'
 import { formatUsd } from '../../lib/compliance/money'
-import { DEFAULT_TAX_SET_ASIDE_PERCENT, IRS_URL, RULES_CHECKED_LABEL } from '../../lib/compliance/nilRules'
+import { DEFAULT_TAX_SET_ASIDE_PERCENT, IRS_URL, RULES_CHECKED_LABEL, form1099ThresholdFor } from '../../lib/compliance/nilRules'
 import { clampPercent, computeTaxSummary, yearsWithIncome } from '../../lib/compliance/tax'
 import ComplianceLogPrint from './ComplianceLogPrint'
 
@@ -178,7 +178,7 @@ export default function ComplianceLogPanel({ athlete, deals, today }: Props) {
 					<div className="rounded-md border border-border bg-surface p-3 text-sm">
 						<div className="font-semibold text-slate-900 mb-1">Payers who usually send a 1099</div>
 						{likely1099.length === 0 ? (
-							<p className="text-slate-600">No US payer has paid you $600 or more in {tax.year} yet.</p>
+							<p className="text-slate-600">No US payer has paid you {formatUsd(form1099ThresholdFor(tax.year))} or more in {tax.year} yet.</p>
 						) : (
 							<ul className="space-y-1">
 								{likely1099.map(p => (
@@ -193,7 +193,7 @@ export default function ComplianceLogPanel({ athlete, deals, today }: Props) {
 							</ul>
 						)}
 						<p className="mt-2 text-xs text-slate-600">
-							US businesses that pay you $600 or more in a year usually send a Form 1099 by early the next year. Payments through apps or card
+							US businesses that pay you {formatUsd(form1099ThresholdFor(tax.year))} or more in a year usually send a Form 1099 by early the next year (the line rose from $600 to $2,000 for payments made in 2026 on). Payments through apps or card
 							platforms may come on a 1099-K instead. Income counts even without a form.
 						</p>
 					</div>

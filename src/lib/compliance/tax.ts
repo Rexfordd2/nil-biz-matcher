@@ -2,7 +2,7 @@ import type { DealLogEntry, IncomeCategory, PaymentKind } from '../../types'
 import { isIsoDate, yearOf } from './dates'
 import { payerKeyOf, payerNameOf } from './disclosure'
 import { roundCents, safeAmount } from './money'
-import { DEFAULT_TAX_SET_ASIDE_PERCENT, FORM_1099_THRESHOLD_USD, QUARTERLY_ESTIMATE_DATES } from './nilRules'
+import { DEFAULT_TAX_SET_ASIDE_PERCENT, QUARTERLY_ESTIMATE_DATES, form1099ThresholdFor } from './nilRules'
 
 export type PayerYearTotal = {
 	payerKey: string
@@ -126,7 +126,7 @@ export function computeTaxSummary(
 
 	const payerRows: PayerYearTotal[] = Array.from(payers.values())
 		.map(({ categories, ...row }) => {
-			const likely1099 = !row.outsideUS && row.total >= FORM_1099_THRESHOLD_USD
+			const likely1099 = !row.outsideUS && row.total >= form1099ThresholdFor(year)
 			let likelyForm: PayerYearTotal['likelyForm']
 			if (likely1099 && categories.size === 1) {
 				if (categories.has('services')) likelyForm = '1099-NEC'

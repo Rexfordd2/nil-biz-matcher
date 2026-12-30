@@ -58,7 +58,7 @@ describe('Deals compliance kit UI', () => {
 		expect(html).toContain('Print or save PDF')
 		expect(html).toContain('Suggested set-aside')
 		expect(html).toContain('$200') // 25% of $800
-		expect(html).toContain('likely 1099-NEC')
+		expect(html).toContain('No US payer has paid you $2,000 or more in 2026 yet.') // 1099 line is $2,000 from 2026
 		expect(html).toContain('Jan 15, 2027')
 		expect(html).toContain('https://www.irs.gov/')
 		expect(html).toContain('data-testid="compliance-log-print"')

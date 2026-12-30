@@ -27,8 +27,18 @@ export const NIL_GO_AGGREGATION_WINDOW_DAYS = 365
 /** Business days allowed to report after entering a deal or receiving a payment. */
 export const NIL_GO_REPORTING_BUSINESS_DAYS = 5
 
-/** A US payer paying this much or more in a calendar year usually sends a Form 1099. */
-export const FORM_1099_THRESHOLD_USD = 600
+/**
+ * A US payer paying at least this much in a calendar year usually sends a Form 1099-NEC or 1099-MISC.
+ * The 2025 federal tax law raised the line from $600 to $2,000 for payments made after Dec 31, 2025
+ * (IRS 2026 instructions for Forms 1099-MISC and 1099-NEC); it is indexed for inflation after 2026.
+ */
+export const FORM_1099_THRESHOLD_USD = 2000
+export const FORM_1099_THRESHOLD_BEFORE_2026_USD = 600
+
+/** The 1099-NEC / 1099-MISC line for payments made in a given calendar year. */
+export function form1099ThresholdFor(year: number): number {
+	return year <= 2025 ? FORM_1099_THRESHOLD_BEFORE_2026_USD : FORM_1099_THRESHOLD_USD
+}
 
 /** Suggested share of NIL income to set aside for taxes (an estimate, not advice). */
 export const DEFAULT_TAX_SET_ASIDE_PERCENT = 25
