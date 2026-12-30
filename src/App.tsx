@@ -43,6 +43,8 @@ import Extras from './pages/Extras'
 import NetworkFoundation from './components/NetworkFoundation'
 import CareerStudioFoundation from './components/CareerStudioFoundation'
 import OpportunitiesSubnav from './components/OpportunitiesSubnav'
+import RecruitingSubnav from './components/RecruitingSubnav'
+import RecruitingDesk from './components/recruiting-desk/RecruitingDesk'
 import { type CurrentUser } from './utils/auth'
 import { useAutosaveProfile } from './hooks/useAutosaveProfile'
 import { useAnonProfileDraft } from './hooks/useAnonProfileDraft'
@@ -895,6 +897,10 @@ function MainApp({ pathname }: MainAppProps) {
 						/>
 					)}
 
+					{(tab === 'Recruiting' || tab === 'Recruiting Board' || tab === 'Recruiting Blast' || tab === 'Recruiting Desk') && (
+						<RecruitingSubnav currentPath={pathname} onNavigate={goToPath} />
+					)}
+
 					{tab === 'Recruiting' && (
 						<SectionErrorBoundary>
 							<RecruitingV2 />
@@ -904,6 +910,12 @@ function MainApp({ pathname }: MainAppProps) {
 					{tab === 'Recruiting Board' && <RecruitingBoard />}
 
 					{tab === 'Recruiting Blast' && <RecruitingBlast athlete={athlete} />}
+
+					{tab === 'Recruiting Desk' && (
+						<SectionErrorBoundary>
+							<RecruitingDesk athlete={((currentUser ? autosave.initialProfile : anonDraft.initialProfile) || athlete) ?? null} />
+						</SectionErrorBoundary>
+					)}
 
 					{tab === 'Sign Up' && (
 						import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY ? (
