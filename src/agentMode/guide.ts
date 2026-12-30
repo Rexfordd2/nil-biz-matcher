@@ -53,6 +53,13 @@ const AREAS: readonly AgentArea[] = [
 		tour: true,
 	},
 	{
+		path: '/app/recruiting/desk',
+		label: 'Recruiting: desk',
+		detail: 'Compare offers, see when coaches can first contact you, plan visits and watch transfer windows.',
+		ideas: ['When can coaches first contact me?', 'Help me compare my offers', 'Show my visit plan'],
+		tour: true,
+	},
+	{
 		path: '/app/recruiting/board',
 		label: 'Recruiting: board',
 		detail: 'Your target schools and where each one stands.',
@@ -97,8 +104,8 @@ const AREAS: readonly AgentArea[] = [
 	{
 		path: '/app/opportunities/deals',
 		label: 'Opportunities: deals',
-		detail: 'Each deal with its deliverables, payments, documents and compliance notes.',
-		ideas: ['Show my deals', 'Which deal has a deliverable due next?', 'Find what a deal is missing'],
+		detail: 'Each deal with its deliverables, payments and documents, plus the compliance kit: NIL Go report dates, a self-check, a tax summary and a log you can print.',
+		ideas: ['Show my deals', 'Which NIL Go report is due next?', 'Show my compliance log'],
 		tour: true,
 	},
 	{
@@ -113,6 +120,27 @@ const AREAS: readonly AgentArea[] = [
 		label: 'Learn: NIL Hub',
 		detail: 'Money readiness, education and compliance basics.',
 		ideas: ['Show the money readiness checklist', 'What should I know before my first deal?', 'Open NIL rules'],
+		tour: true,
+	},
+	{
+		path: '/app/learn/agent-check',
+		label: 'Learn: agent check',
+		detail: 'Check an agent or adviser before anyone signs: registration, fees and warning signs.',
+		ideas: ['Help me check an agent', 'What fees are normal for an agent?', 'Open State rules'],
+		tour: true,
+	},
+	{
+		path: '/app/learn/state-rules',
+		label: 'Learn: state rules',
+		detail: 'High school NIL rules for your state.',
+		ideas: ['Show the NIL rules for my state', 'Can high school athletes in my state do NIL?', 'Open Family brief'],
+		tour: true,
+	},
+	{
+		path: '/app/learn/family-brief',
+		label: 'Learn: family brief',
+		detail: 'A one-page summary for parents and guardians, with the steps they take for an athlete under 18.',
+		ideas: ['Show the family brief', 'What does my parent need to do?', 'Open Agent check'],
 		tour: true,
 	},
 	{

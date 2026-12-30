@@ -12,6 +12,9 @@ describe('Agent mode guide', () => {
 		expect(stops).toContain('/app/recruiting/search')
 		expect(stops).not.toContain('/app/settings')
 		expect(stops).not.toContain('/app/network')
+		for (const path of ['/app/recruiting/desk', '/app/learn/agent-check', '/app/learn/state-rules', '/app/learn/family-brief']) {
+			expect(stops).toContain(path)
+		}
 	})
 
 	it('gives up to three ideas for the page, falling back to Today', () => {
