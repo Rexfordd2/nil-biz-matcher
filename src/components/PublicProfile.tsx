@@ -3,10 +3,15 @@ import { useReactToPrint } from 'react-to-print'
 import Card from './ui/Card'
 import Button from './ui/Button'
 import { AthleteProfile } from '../types'
-import { getPublicAvailabilityLabels } from '../lib/publicProfilePrivacy'
+import { getMinorSafeVisibility, getPublicAvailabilityLabels } from '../lib/publicProfilePrivacy'
+import { useFamilySettings } from '../hooks/useFamilySettings'
+import { isMinorsModeOn } from '../utils/familySettings'
 
 export default function PublicProfile({ athlete }: { athlete: AthleteProfile | null }) {
 	const a = athlete
+	const [family] = useFamilySettings()
+	const minorsMode = isMinorsModeOn(family, a?.schoolLevel)
+	const shown = getMinorSafeVisibility(minorsMode)
 	if (!a) {
 		return (
 			<div className="text-slate-600">Create your profile first in the Athlete tab.</div>
@@ -41,6 +46,11 @@ export default function PublicProfile({ athlete }: { athlete: AthleteProfile | n
 				<Button onClick={handlePrint}>Export PDF</Button>
 				<span className="text-sm text-slate-600">Opens print dialog. Choose ‘Save as PDF’ to download.</span>
 			</div>
+			{minorsMode && (
+				<p className="mb-4 text-sm text-slate-700 no-print" data-testid="public-profile-minors-note">
+					Minors’ mode is on: your city and social profile links are hidden on this preview and its PDF.
+				</p>
+			)}
 
 			<div ref={profilePrintRef} data-testid="public-profile">
 				{/* Print-only header */}
@@ -56,13 +66,13 @@ export default function PublicProfile({ athlete }: { athlete: AthleteProfile | n
 					<div className="headline text-2xl">{a.name}</div>
 					<div className="text-slate-700">{a.sports.map(s => `${s.sportName}${s.positions?.length ? ' — ' + s.positions.join('/') : ''}`).join(' • ')}</div>
 					<div className="text-slate-600">{a.school} • {a.level}</div>
-					{a.location && <div className="text-slate-700">{a.location}</div>}
+					{shown.showLocation && a.location && <div className="text-slate-700">{a.location}</div>}
 					{(a.socialHandles || []).length > 0 && (
 						<div className="mt-2">
 							<div className="text-slate-900 font-semibold mb-1">Social</div>
 							<ul className="list-disc list-inside text-slate-700 text-sm leading-relaxed break-words">
 								{a.socialHandles.map((s, i) => (
-									<li key={`sh-${i}`}>{s.platform}: {s.handle} {s.url ? (<a className="underline" href={s.url} target="_blank" rel="noreferrer">link</a>) : null}</li>
+									<li key={`sh-${i}`}>{s.platform}: {s.handle} {shown.showSocialLinks && s.url ? (<a className="underline" href={s.url} target="_blank" rel="noreferrer">link</a>) : null}</li>
 								))}
 							</ul>
 						</div>

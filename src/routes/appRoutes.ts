@@ -29,9 +29,13 @@ export type AppTab =
 	| 'Guidelines'
 	| 'NIL Hub'
 	| 'Vendor Directory'
+	| 'Agent Check'
+	| 'State Rules'
+	| 'Family Brief'
 	| 'Recruiting'
 	| 'Recruiting Board'
 	| 'Recruiting Blast'
+	| 'Recruiting Desk'
 	| 'Settings'
 	| 'Extras'
 	| 'Network'
@@ -56,6 +60,7 @@ export const APP_ROUTES: readonly AppRouteDef[] = [
 	{ path: '/app/recruiting/search', tab: 'Recruiting', destination: 'recruiting' },
 	{ path: '/app/recruiting/board', tab: 'Recruiting Board', destination: 'recruiting' },
 	{ path: '/app/recruiting/blast', tab: 'Recruiting Blast', destination: 'recruiting' },
+	{ path: '/app/recruiting/desk', tab: 'Recruiting Desk', destination: 'recruiting' },
 
 	{ path: '/app/network', tab: 'Network', destination: 'network' },
 
@@ -73,6 +78,9 @@ export const APP_ROUTES: readonly AppRouteDef[] = [
 	{ path: '/app/learn/resources', tab: 'Resources', destination: 'learn' },
 	{ path: '/app/learn/guidelines', tab: 'Guidelines', destination: 'learn' },
 	{ path: '/app/learn/vendors', tab: 'Vendor Directory', destination: 'learn' },
+	{ path: '/app/learn/agent-check', tab: 'Agent Check', destination: 'learn' },
+	{ path: '/app/learn/state-rules', tab: 'State Rules', destination: 'learn' },
+	{ path: '/app/learn/family-brief', tab: 'Family Brief', destination: 'learn' },
 
 	{ path: '/app/settings', tab: 'Settings', destination: 'settings' },
 ] as const
@@ -141,6 +149,45 @@ export const OPPORTUNITIES_SUBNAV: readonly OpportunitiesSubnavItem[] = [
 	{ path: '/app/opportunities/matches', label: 'Matches', tab: 'Matches' },
 	{ path: '/app/opportunities/deals', label: 'Deals', tab: 'Deals' },
 	{ path: '/app/opportunities/events', label: 'Events', tab: 'Events' },
+]
+
+export type RecruitingSubnavItem = {
+	path: string
+	label: string
+	tab: AppTab
+	/** Stable suffix for data-testid="recruiting-subnav-<key>". */
+	key: string
+}
+
+export const RECRUITING_SUBNAV: readonly RecruitingSubnavItem[] = [
+	{ path: '/app/recruiting/search', label: 'Program search', tab: 'Recruiting', key: 'search' },
+	{ path: '/app/recruiting/desk', label: 'Recruiting Desk', tab: 'Recruiting Desk', key: 'desk' },
+	{ path: '/app/recruiting/board', label: 'Board', tab: 'Recruiting Board', key: 'board' },
+	{ path: '/app/recruiting/blast', label: 'Blast', tab: 'Recruiting Blast', key: 'blast' },
+]
+
+/** Family and protection tools (Learn area). */
+export const FAMILY_PATHS = {
+	agentCheck: '/app/learn/agent-check',
+	stateRules: '/app/learn/state-rules',
+	familyBrief: '/app/learn/family-brief',
+} as const
+
+export type LearnSubnavItem = {
+	path: string
+	label: string
+	slug: string
+	tab: AppTab
+}
+
+export const LEARN_SUBNAV: readonly LearnSubnavItem[] = [
+	{ path: '/app/learn/nil-hub', label: 'NIL Hub', slug: 'nil-hub', tab: 'NIL Hub' },
+	{ path: FAMILY_PATHS.agentCheck, label: 'Agent check', slug: 'agent-check', tab: 'Agent Check' },
+	{ path: FAMILY_PATHS.stateRules, label: 'State rules', slug: 'state-rules', tab: 'State Rules' },
+	{ path: FAMILY_PATHS.familyBrief, label: 'Family brief', slug: 'family-brief', tab: 'Family Brief' },
+	{ path: '/app/learn/guidelines', label: 'Guidelines', slug: 'guidelines', tab: 'Guidelines' },
+	{ path: '/app/learn/resources', label: 'Resources', slug: 'resources', tab: 'Resources' },
+	{ path: '/app/learn/vendors', label: 'Vendors', slug: 'vendors', tab: 'Vendor Directory' },
 ]
 
 const pathToRoute = new Map(APP_ROUTES.map(r => [r.path, r]))

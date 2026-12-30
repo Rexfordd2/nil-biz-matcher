@@ -180,6 +180,10 @@ body {
 .light-theme .text-amber-400 { color: #8A5A0F; }
 .light-theme .text-red-300,
 .light-theme .text-red-400 { color: #7A1F2B; }
+/* Legacy hover:text-white would turn links white on ivory; keep them ink */
+.light-theme [class*="hover:text-white"]:hover {
+  color: #0E2347;
+}
 /* Dark buttons and dark chips keep light text inside the override context */
 .light-theme .btn-primary,
 .light-theme .btn-primary .text-white,

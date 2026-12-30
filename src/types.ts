@@ -430,13 +430,49 @@ export type CollectiveRelationship = {
 	notes?: string
 }
 
+/** Cash (money in hand or account) or free products/services (counted at fair market value). */
+export type PaymentKind = 'cash' | 'in_kind'
+
+/** Rough income type for taxes: paid for work (services) or for use of name/image (royalty/licensing). */
+export type IncomeCategory = 'services' | 'royalty_licensing' | 'unknown'
+
 export type PaymentRecord = {
 	date: string
 	amount: number
 	currency: string
 	method?: 'cash' | 'check' | 'bank_transfer' | 'platform' | 'other'
 	notes?: string
+	/** Defaults to cash when absent (older records). */
+	kind?: PaymentKind
+	incomeCategory?: IncomeCategory
 }
+
+/** One deliverable with proof of delivery. Older records keep `deliverables: string[]`. */
+export type DeliverableItem = {
+	description: string
+	doneOn?: string
+	/** A post URL or file link the athlete pastes. No uploads. */
+	proofUrl?: string
+	/** #ad / paid partnership label used on the post. */
+	adDisclosureUsed?: boolean
+}
+
+export type SelfCheckAnswer = 'yes' | 'no' | 'unsure' | 'na'
+
+export type DealSelfCheck = {
+	/** Clear business purpose and real deliverables. */
+	businessPurpose?: SelfCheckAnswer
+	/** Pay in line with the market for that work. */
+	marketRatePay?: SelfCheckAnswer
+	/** Payer is an associated party (collective, big booster/donor, or a company they control). */
+	associatedParty?: SelfCheckAnswer
+	/** Any pay tied to enrolling at or staying at a school. */
+	tiedToEnrollment?: SelfCheckAnswer
+	/** School marks or logos used only with permission (na when none are used). */
+	schoolMarksPermission?: SelfCheckAnswer
+}
+
+export type DealReviewStatus = 'not_submitted' | 'submitted' | 'cleared' | 'needs_changes' | 'not_cleared'
 
 export type DealLogEntry = {
 	id: string
@@ -459,6 +495,20 @@ export type DealLogEntry = {
 	collective?: CollectiveRelationship
 	documents?: string[]
 	payments?: PaymentRecord[]
+	/** Richer deliverables with proof. When present, `deliverables` mirrors the descriptions. */
+	deliverableItems?: DeliverableItem[]
+	/** Who pays. Defaults to brandName for disclosure math. */
+	payerName?: string
+	/** Set true when the payer is outside the US (no 1099 expected). */
+	payerOutsideUS?: boolean
+	/** Date the deal was agreed (YYYY-MM-DD). Starts the NIL Go clock. */
+	agreedOn?: string
+	/** Date the deal or latest payment was reported in NIL Go (YYYY-MM-DD). */
+	disclosedToNilGoOn?: string
+	/** NIL Go confirmation or reference text. */
+	disclosureReference?: string
+	selfCheck?: DealSelfCheck
+	reviewStatus?: DealReviewStatus
 }
 
 export type AthleteNILProfile = {

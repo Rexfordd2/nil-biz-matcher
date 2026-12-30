@@ -1,4 +1,10 @@
-import type { DealLogEntry, LicensingUsage, CollectiveRelationship, PaymentRecord } from '../../types'
+import type {
+	DealLogEntry,
+	DeliverableItem,
+	LicensingUsage,
+	CollectiveRelationship,
+	PaymentRecord,
+} from '../../types'
 import {
 	cloneRecordPayload,
 	isPlainObject,
@@ -70,9 +76,53 @@ function decodePayments(value: unknown): PaymentRecord[] | undefined {
 		if (method !== undefined) p.method = method as PaymentRecord['method']
 		const notes = optionalString(item.notes)
 		if (notes !== undefined) p.notes = notes
+		const kind = optionalString(item.kind)
+		if (kind === 'cash' || kind === 'in_kind') p.kind = kind
+		const incomeCategory = optionalString(item.incomeCategory)
+		if (incomeCategory === 'services' || incomeCategory === 'royalty_licensing' || incomeCategory === 'unknown') {
+			p.incomeCategory = incomeCategory
+		}
 		out.push(p)
 	}
 	return out
+}
+
+function decodeDeliverableItem(value: unknown): DeliverableItem | undefined {
+	if (typeof value === 'string') return { description: value }
+	if (!isPlainObject(value)) return undefined
+	const description = optionalString(value.description)
+	if (description === undefined) return undefined
+	const item: DeliverableItem = { description }
+	const doneOn = optionalString(value.doneOn)
+	if (doneOn !== undefined) item.doneOn = doneOn
+	const proofUrl = optionalString(value.proofUrl)
+	if (proofUrl !== undefined) item.proofUrl = proofUrl
+	const adDisclosureUsed = optionalBoolean(value.adDisclosureUsed)
+	if (adDisclosureUsed !== undefined) item.adDisclosureUsed = adDisclosureUsed
+	return item
+}
+
+function decodeDeliverableItems(value: unknown): DeliverableItem[] | undefined {
+	if (value === undefined || value === null) return undefined
+	if (!Array.isArray(value)) return undefined
+	const out: DeliverableItem[] = []
+	for (const v of value) {
+		const item = decodeDeliverableItem(v)
+		if (item) out.push(item)
+	}
+	return out
+}
+
+/**
+ * Deliverables come in two shapes: the original `string[]`, or item objects (from a newer
+ * client that wrote objects into `deliverables`). Strings stay exactly as they were; objects
+ * become `deliverableItems` with `deliverables` mirroring their descriptions.
+ */
+function decodeDeliverables(value: unknown): { strings?: string[]; items?: DeliverableItem[] } {
+	if (!Array.isArray(value)) return { strings: optionalStringArray(value) }
+	if (value.every(v => typeof v === 'string')) return { strings: value as string[] }
+	const items = decodeDeliverableItems(value) ?? []
+	return { strings: items.map(i => i.description), items }
 }
 
 export function encodeDeal(
@@ -164,9 +214,13 @@ export function decodeDeal(row: unknown): CodecSuccess<DealLogEntry> | CodecFail
 	if (endDate !== undefined) record.endDate = endDate
 	else delete record.endDate
 
-	const deliverables = optionalStringArray(payload.deliverables)
-	if (deliverables !== undefined) record.deliverables = deliverables
+	const deliverables = decodeDeliverables(payload.deliverables)
+	if (deliverables.strings !== undefined) record.deliverables = deliverables.strings
 	else delete record.deliverables
+
+	const deliverableItems = decodeDeliverableItems(payload.deliverableItems) ?? deliverables.items
+	if (deliverableItems !== undefined) record.deliverableItems = deliverableItems
+	else delete record.deliverableItems
 
 	const exclusivityNotes = optionalString(payload.exclusivityNotes)
 	if (exclusivityNotes !== undefined) record.exclusivityNotes = exclusivityNotes
