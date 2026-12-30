@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import Card from './ui/Card'
 import Button from './ui/Button'
-import { AthleteProfile, Business, DealLogEntry, DealStatus, DealType, LicensingUsage, PaymentRecord } from '../types'
+import { AthleteProfile, Business, DealLogEntry, DealStatus, DealType, DeliverableItem, IncomeCategory, LicensingUsage, PaymentKind, PaymentRecord } from '../types'
 import { useWorkflowDomainPersistence } from '../hooks/useWorkflowDomainPersistence'
 import { dealWorkflowAdapters } from '../hooks/workflowDomainAdapters'
 import {
@@ -9,6 +9,14 @@ import {
 	toLocalAthleteStorageKey,
 } from '../persistence/workflows/athleteIdentity'
 import WorkflowImportGate from './workflows/WorkflowImportGate'
+import { computeDisclosureStatuses, type DisclosureStatus } from '../lib/compliance/disclosure'
+import { localToday } from '../lib/compliance/dates'
+import { getDeliverableItems, safeProofHref, summarizeProof, withDeliverableItems } from '../lib/compliance/deliverables'
+import { summarizeSelfCheck } from '../lib/compliance/selfCheck'
+import DisclosureChip from './deals/DisclosureChip'
+import DisclosurePanel from './deals/DisclosurePanel'
+import SelfCheckPanel from './deals/SelfCheckPanel'
+import ComplianceLogPanel from './deals/ComplianceLogPanel'
 
 const businessStatusOptions: Business['status'][] = ['Not Contacted', 'Pending', 'In Discussion', 'Partnered']
 
@@ -37,7 +45,7 @@ function createEmptyDeal(athleteId: string): DealLogEntry {
 
 function computeRiskFlags(deal: DealLogEntry): string[] {
 	const flags: string[] = []
-	const deliverableCount = (deal.deliverables || []).length
+	const deliverableCount = getDeliverableItems(deal).length
 	const value = deal.valueEstimate ?? 0
 	if (deliverableCount >= 5 && value > 0) {
 		const valuePerDeliverable = value / deliverableCount
@@ -50,6 +58,9 @@ function computeRiskFlags(deal: DealLogEntry): string[] {
 	}
 	if (deal.exclusivityNotes && deal.exclusivityNotes.trim().length > 0) {
 		flags.push('Check for conflicts with school/team sponsors.')
+	}
+	if (summarizeSelfCheck(deal.selfCheck).associatedParty) {
+		flags.push('Associated party: expect a closer review.')
 	}
 	return flags
 }
@@ -82,6 +93,10 @@ export default function Deals({ athlete, businesses, onUpdateBusiness }: Props) 
 			.sort((a, b) => (b.startDate || '').localeCompare(a.startDate || '') || b.id.localeCompare(a.id))
 	}, [store, localAthleteKey, filterStatus, filterType])
 
+	const today = localToday()
+	const allAthleteDeals = useMemo(() => store[localAthleteKey] || [], [store, localAthleteKey])
+	const disclosureStatuses = useMemo(() => computeDisclosureStatuses(allAthleteDeals, today), [allAthleteDeals, today])
+
 	const selectedDeal = useMemo(() => {
 		if (!selectedId) return null
 		return (store[localAthleteKey] || []).find(d => d.id === selectedId) || null
@@ -101,19 +116,6 @@ export default function Deals({ athlete, businesses, onUpdateBusiness }: Props) 
 		const d = createEmptyDeal(athlete.id)
 		void upsert(d)
 		setSelectedId(d.id)
-	}
-
-	function addDeliverable(d: DealLogEntry) {
-		upsertDeal({ ...d, deliverables: [...(d.deliverables || []), ''] })
-	}
-	function updateDeliverable(d: DealLogEntry, idx: number, value: string) {
-		const list = [...(d.deliverables || [])]
-		list[idx] = value
-		upsertDeal({ ...d, deliverables: list })
-	}
-	function removeDeliverable(d: DealLogEntry, idx: number) {
-		const list = (d.deliverables || []).filter((_, i) => i !== idx)
-		upsertDeal({ ...d, deliverables: list })
 	}
 
 	function addPayment(d: DealLogEntry) {
@@ -154,7 +156,7 @@ export default function Deals({ athlete, businesses, onUpdateBusiness }: Props) 
 			</div>
 			<Card title="NIL Deals">
 				<div className="space-y-3">
-					<div className="flex items-center gap-2">
+					<div className="flex flex-wrap items-center gap-2">
 						<select value={filterStatus} onChange={e => setFilterStatus((e.target.value as any) || 'all')} className="ui-input max-w-xs">
 							<option value="all">All status</option>
 							{STATUSES.map(s => <option key={s} value={s}>{s.replaceAll('_',' ')}</option>)}
@@ -176,6 +178,7 @@ export default function Deals({ athlete, businesses, onUpdateBusiness }: Props) 
 									<th className="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-black/70">Type</th>
 									<th className="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-black/70">Status</th>
 									<th className="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-black/70">Value</th>
+									<th className="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-black/70">NIL Go</th>
 									<th className="px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-black/70">Flags</th>
 									<th />
 								</tr>
@@ -196,6 +199,7 @@ export default function Deals({ athlete, businesses, onUpdateBusiness }: Props) 
 												</select>
 											</td>
 											<td className="px-3 py-2 text-black">{d.valueEstimate ? `${d.currency || 'USD'} ${d.valueEstimate}` : '—'}</td>
+											<td className="px-3 py-2"><DisclosureChip status={disclosureStatuses.get(d.id)} /></td>
 											<td className="px-3 py-2">
 												<div className="flex flex-wrap gap-1">
 													{d.licensing?.usesSchoolMarks && <span className="inline-block text-xs bg-black/5 border border-black/10 rounded px-2 py-0.5 text-black">Licensing</span>}
@@ -211,7 +215,7 @@ export default function Deals({ athlete, businesses, onUpdateBusiness }: Props) 
 								})}
 								{dealsForAthlete.length === 0 && (
 									<tr>
-										<td colSpan={7} className="px-3 py-6 text-center text-black/70">No deals yet — click “Add Deal” to start your log.</td>
+										<td colSpan={8} className="px-3 py-6 text-center text-black/70">No deals yet — click “Add Deal” to start your log.</td>
 									</tr>
 								)}
 							</tbody>
@@ -238,9 +242,17 @@ export default function Deals({ athlete, businesses, onUpdateBusiness }: Props) 
 				{!selectedDeal ? (
 					<div className="text-gray-400">Risk flags and compliance will appear here.</div>
 				) : (
-					<DealCompliance deal={selectedDeal} onChange={upsertDeal} disabled={mutationsDisabled} />
+					<ComplianceColumn
+						deal={selectedDeal}
+						onChange={upsertDeal}
+						disabled={mutationsDisabled}
+						status={disclosureStatuses.get(selectedDeal.id)}
+						notCollege={!!athlete && athlete.schoolLevel !== 'College'}
+					/>
 				)}
 			</Card>
+
+			<ComplianceLogPanel athlete={athlete} deals={allAthleteDeals} today={today} />
 		</div>
 	)
 }
@@ -251,17 +263,26 @@ function DealEditor({ deal, onChange, businesses, onUpdateBusiness, disabled }: 
 	const linkedBusiness = useMemo(() => deal.businessId ? businesses.find(b => b.id === deal.businessId) ?? null : null, [deal.businessId, businesses])
 	const flags = computeRiskFlags(deal)
 
-	// Local helpers for nested editor actions to avoid referencing outer scope
+	// Local helpers for nested editor actions to avoid referencing outer scope.
+	// Deliverables are edited in the richer shape; old string lists are read as items in memory.
+	const deliverableItems = getDeliverableItems(deal)
+	const proof = summarizeProof(deliverableItems)
 	function addDeliverable(d: DealLogEntry) {
-		onChange({ ...d, deliverables: [ ...(d.deliverables || []), '' ] })
+		onChange(withDeliverableItems(d, [ ...getDeliverableItems(d), { description: '' } ]))
 	}
-	function updateDeliverable(d: DealLogEntry, idx: number, value: string) {
-		const list = [ ...(d.deliverables || []) ]
-		list[idx] = value
-		onChange({ ...d, deliverables: list })
+	function updateDeliverable(d: DealLogEntry, idx: number, next: Partial<DeliverableItem>) {
+		const list = getDeliverableItems(d).map((item, i) => {
+			if (i !== idx) return item
+			const merged: DeliverableItem = { ...item, ...next }
+			if (!merged.doneOn) delete merged.doneOn
+			if (!merged.proofUrl) delete merged.proofUrl
+			if (merged.adDisclosureUsed === undefined) delete merged.adDisclosureUsed
+			return merged
+		})
+		onChange(withDeliverableItems(d, list))
 	}
 	function removeDeliverable(d: DealLogEntry, idx: number) {
-		onChange({ ...d, deliverables: (d.deliverables || []).filter((_, i) => i !== idx) })
+		onChange(withDeliverableItems(d, getDeliverableItems(d).filter((_, i) => i !== idx)))
 	}
 
 	function addPayment(d: DealLogEntry) {
@@ -326,19 +347,47 @@ function DealEditor({ deal, onChange, businesses, onUpdateBusiness, disabled }: 
 
 			<div>
 				<div className="flex items-center justify-between mb-2">
-					<div className="text-black/70 text-sm">Deliverables</div>
-					<Button variant="ghost" onClick={() => addDeliverable(deal)}>Add</Button>
+					<div>
+						<div className="text-black/70 text-sm">Deliverables and proof</div>
+						{proof.total > 0 && (
+							<div className="text-xs text-slate-600" data-testid="deliverable-proof-summary">
+								{proof.done} of {proof.total} done · {proof.withProof} with proof
+								{proof.adLabelMissing > 0 && <span className="text-brand-oxblood"> · {proof.adLabelMissing} missing #ad label</span>}
+							</div>
+						)}
+					</div>
+					<Button variant="ghost" onClick={() => addDeliverable(deal)} disabled={disabled}>Add</Button>
 				</div>
 				<div className="space-y-2">
-					{(deal.deliverables || []).map((item, idx) => (
-						<div key={`del-${idx}`} className="grid grid-cols-12 gap-2">
-							<input value={item} onChange={e => updateDeliverable(deal, idx, e.target.value)} className="col-span-10 ui-input" placeholder="Deliverable description" />
-							<div className="col-span-2 flex justify-end">
-								<Button variant="ghost" onClick={() => removeDeliverable(deal, idx)}>Remove</Button>
+					{deliverableItems.map((item, idx) => {
+						const href = safeProofHref(item.proofUrl)
+						return (
+							<div key={`del-${idx}`} className="rounded-md border border-border bg-surface p-2 space-y-2">
+								<div className="flex gap-2">
+									<input value={item.description} onChange={e => updateDeliverable(deal, idx, { description: e.target.value })} disabled={disabled} className="flex-1 min-w-0 ui-input" placeholder="Deliverable description" />
+									<Button variant="ghost" onClick={() => removeDeliverable(deal, idx)} disabled={disabled}>Remove</Button>
+								</div>
+								<div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+									<label className="flex flex-col gap-1">
+										<span>Done on</span>
+										<input type="date" value={item.doneOn ?? ''} onChange={e => updateDeliverable(deal, idx, { doneOn: e.target.value || undefined })} disabled={disabled} className="ui-input" />
+									</label>
+									<label className="flex flex-col gap-1 sm:col-span-2">
+										<span>Proof link (post URL or file link)</span>
+										<input type="url" inputMode="url" value={item.proofUrl ?? ''} onChange={e => updateDeliverable(deal, idx, { proofUrl: e.target.value || undefined })} disabled={disabled} className="ui-input" placeholder="https://…" />
+									</label>
+								</div>
+								<div className="flex flex-wrap items-center justify-between gap-2">
+									<label className="inline-flex items-center gap-2 text-sm text-slate-700 font-normal">
+										<input type="checkbox" checked={!!item.adDisclosureUsed} disabled={disabled} onChange={e => updateDeliverable(deal, idx, { adDisclosureUsed: e.target.checked ? true : undefined })} />
+										<span>Ad disclosure used (#ad or paid partnership)</span>
+									</label>
+									{href && <a href={href} target="_blank" rel="noreferrer noopener" className="ink-link text-xs">Open proof</a>}
+								</div>
 							</div>
-						</div>
-					))}
-					{(deal.deliverables || []).length === 0 && <div className="text-black/70 text-sm">Add what you’ll do (posts, appearances, etc.)</div>}
+						)
+					})}
+					{deliverableItems.length === 0 && <div className="text-black/70 text-sm">Add what you’ll do (posts, appearances, etc.)</div>}
 				</div>
 			</div>
 
@@ -349,11 +398,20 @@ function DealEditor({ deal, onChange, businesses, onUpdateBusiness, disabled }: 
 				</div>
 				<div className="space-y-2">
 					{(deal.payments || []).map((p, idx) => (
-						<div key={`pay-${idx}`} className="grid grid-cols-12 gap-2">
-							<input type="date" value={p.date} onChange={e => updatePayment(deal, idx, { date: e.target.value })} className="col-span-3 ui-input" />
-							<input type="number" min={0} value={p.amount} onChange={e => updatePayment(deal, idx, { amount: Number(e.target.value) })} className="col-span-2 ui-input" placeholder="Amount" />
-							<input value={p.currency} onChange={e => updatePayment(deal, idx, { currency: e.target.value })} className="col-span-2 ui-input" placeholder="Currency" />
-							<select value={p.method || ''} onChange={e => updatePayment(deal, idx, { method: (e.target.value || undefined) as any })} className="col-span-3 ui-input">
+						<div key={`pay-${idx}`} className="grid grid-cols-2 md:grid-cols-12 gap-2 rounded-md border border-border bg-surface p-2 md:border-0 md:bg-transparent md:p-0">
+							<input type="date" value={p.date} onChange={e => updatePayment(deal, idx, { date: e.target.value })} className="col-span-2 md:col-span-3 ui-input" aria-label="Payment date" />
+							<input type="number" min={0} value={p.amount} onChange={e => updatePayment(deal, idx, { amount: Number(e.target.value) })} className="md:col-span-2 ui-input" placeholder="Amount" aria-label={p.kind === 'in_kind' ? 'Fair market value' : 'Amount'} />
+							<input value={p.currency} onChange={e => updatePayment(deal, idx, { currency: e.target.value })} className="md:col-span-2 ui-input" placeholder="Currency" />
+							<select value={p.kind || 'cash'} onChange={e => updatePayment(deal, idx, { kind: e.target.value as PaymentKind })} className="md:col-span-3 ui-input" aria-label="Cash or free products">
+								<option value="cash">Cash</option>
+								<option value="in_kind">Free products or services</option>
+							</select>
+							<select value={p.incomeCategory || 'unknown'} onChange={e => updatePayment(deal, idx, { incomeCategory: e.target.value as IncomeCategory })} className="md:col-span-2 ui-input" aria-label="Income type">
+								<option value="unknown">Type: not sure</option>
+								<option value="services">Services</option>
+								<option value="royalty_licensing">Royalty or licensing</option>
+							</select>
+							<select value={p.method || ''} onChange={e => updatePayment(deal, idx, { method: (e.target.value || undefined) as any })} className="md:col-span-3 ui-input">
 								<option value="">Method</option>
 								<option value="cash">Cash</option>
 								<option value="check">Check</option>
@@ -364,7 +422,7 @@ function DealEditor({ deal, onChange, businesses, onUpdateBusiness, disabled }: 
 							<Button variant="ghost" onClick={() => removePayment(deal, idx)}>Remove</Button>
 						</div>
 					))}
-					{(deal.payments || []).length === 0 && <div className="text-black/70 text-sm">Record payments as you receive them.</div>}
+					{(deal.payments || []).length === 0 && <div className="text-black/70 text-sm">Record payments as you receive them. Free products count at fair market value.</div>}
 				</div>
 			</div>
 
@@ -385,6 +443,16 @@ function DealEditor({ deal, onChange, businesses, onUpdateBusiness, disabled }: 
 					))}
 				</ul>
 			</div>
+		</div>
+	)
+}
+
+function ComplianceColumn({ deal, onChange, disabled, status, notCollege }: { deal: DealLogEntry; onChange: (d: DealLogEntry) => void; disabled?: boolean; status?: DisclosureStatus; notCollege?: boolean }) {
+	return (
+		<div className="space-y-4">
+			<DisclosurePanel deal={deal} status={status} onChange={onChange} disabled={disabled} notCollege={notCollege} />
+			<SelfCheckPanel deal={deal} onChange={onChange} disabled={disabled} />
+			<DealCompliance deal={deal} onChange={onChange} disabled={disabled} />
 		</div>
 	)
 }

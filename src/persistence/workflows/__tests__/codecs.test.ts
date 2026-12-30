@@ -432,3 +432,77 @@ describe('eventCodec', () => {
 		expect(eventClientId(raw)).toBe(eventClientId({ ...raw }))
 	})
 })
+
+describe('dealCodec compliance kit fields', () => {
+	it('keeps payment kind and income type, and drops unknown values', () => {
+		const record = completeDeal({
+			payments: [
+				{ date: '2026-08-15', amount: 500, currency: 'USD', kind: 'in_kind', incomeCategory: 'royalty_licensing' },
+				{ date: '2026-09-15', amount: 100, currency: 'USD', kind: 'cash', incomeCategory: 'services' },
+			],
+		})
+		const encoded = encodeDeal(USER, record)
+		expect(encoded.ok).toBe(true)
+		if (!encoded.ok) return
+		const decoded = decodeDeal(encoded.value)
+		expect(decoded.ok).toBe(true)
+		if (!decoded.ok) return
+		expect(decoded.value).toEqual(record)
+
+		;(encoded.value.payload.payments as Record<string, unknown>[])[0].kind = 'crypto'
+		;(encoded.value.payload.payments as Record<string, unknown>[])[0].incomeCategory = 42
+		const junk = decodeDeal(encoded.value)
+		expect(junk.ok).toBe(true)
+		if (!junk.ok) return
+		expect(junk.value.payments?.[0].kind).toBeUndefined()
+		expect(junk.value.payments?.[0].incomeCategory).toBeUndefined()
+	})
+
+	it('round-trips disclosure, self-check, review and proof fields', () => {
+		const record = completeDeal({
+			payerName: 'Bean Holdings LLC',
+			payerOutsideUS: false,
+			agreedOn: '2026-08-01',
+			disclosedToNilGoOn: '2026-08-04',
+			disclosureReference: 'NILGO-42',
+			selfCheck: { businessPurpose: 'yes', associatedParty: 'no', schoolMarksPermission: 'na' },
+			reviewStatus: 'cleared',
+			deliverables: ['2 posts'],
+			deliverableItems: [{ description: '2 posts', doneOn: '2026-08-10', proofUrl: 'https://example.com/p', adDisclosureUsed: true }],
+		})
+		const encoded = encodeDeal(USER, record)
+		expect(encoded.ok).toBe(true)
+		if (!encoded.ok) return
+		const decoded = decodeDeal(encoded.value)
+		expect(decoded.ok).toBe(true)
+		if (!decoded.ok) return
+		expect(decoded.value).toEqual(record)
+	})
+
+	it('decodes object-shaped deliverables without turning them into "[object Object]"', () => {
+		const encoded = encodeDeal(USER, completeDeal())
+		expect(encoded.ok).toBe(true)
+		if (!encoded.ok) return
+		encoded.value.payload.deliverables = ['1 post', { description: 'Signing', doneOn: '2026-08-20', adDisclosureUsed: false }, { nope: true }]
+		const decoded = decodeDeal(encoded.value)
+		expect(decoded.ok).toBe(true)
+		if (!decoded.ok) return
+		expect(decoded.value.deliverables).toEqual(['1 post', 'Signing'])
+		expect(decoded.value.deliverableItems).toEqual([
+			{ description: '1 post' },
+			{ description: 'Signing', doneOn: '2026-08-20', adDisclosureUsed: false },
+		])
+	})
+
+	it('leaves old string deliverables exactly as they were', () => {
+		const record = completeDeal({ deliverables: ['2 posts', '1 appearance'] })
+		const encoded = encodeDeal(USER, record)
+		expect(encoded.ok).toBe(true)
+		if (!encoded.ok) return
+		const decoded = decodeDeal(encoded.value)
+		expect(decoded.ok).toBe(true)
+		if (!decoded.ok) return
+		expect(decoded.value.deliverables).toEqual(['2 posts', '1 appearance'])
+		expect(decoded.value.deliverableItems).toBeUndefined()
+	})
+})
