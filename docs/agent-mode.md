@@ -42,13 +42,18 @@ tour and the planner's page map follow route changes.
 
 | Variable | Where | What it does |
 | --- | --- | --- |
-| `VITE_AGENT_MODE_ENABLED` | build time | Shows the Agent mode button (and loads its code) |
-| `AGENT_MODE_ENABLED` | server | Lets `POST /api/agent-mode/step` plan steps; otherwise 404 |
+| `VITE_AGENT_MODE_ENABLED` | build time, optional | Shows the Agent mode button without asking the server |
+| `AGENT_MODE_ENABLED` | server | Lets `POST /api/agent-mode/step` plan steps and `GET` answer `{ enabled: true }` so the button shows; otherwise 404 |
 | `CLOUDFLARE_ACCOUNT_ID` | server | Cloudflare account that runs Workers AI |
-| `CLOUDFLARE_AI_TOKEN` | server | API token with the Workers AI permission only |
+| `CLOUDFLARE_AI_TOKEN` | server | API token with the Workers AI permission only (`CLOUDFLARE_API_TOKEN` also works) |
 | `AGENT_MODE_MODEL` | server, optional | Workers AI model id; default `@cf/meta/llama-3.3-70b-instruct-fp8-fast` |
 
-Both switches are off unless set to `true` (case, spaces and quotes are ignored). With the switches on but no
+Both switches are off unless set to `true` (case, spaces and quotes are ignored). The button shows when either
+switch is on: the page asks `GET /api/agent-mode/step` after it loads, so the server switch alone is enough.
+
+The goal box has a mic button. It uses the browser's own speech recognition (Safari and Chrome), puts the
+words in the box and never starts a goal by itself; NIL Roster keeps no audio. Where the browser can't listen,
+the athlete is pointed to the mic on their keyboard. With the switches on but no
 Cloudflare keys, every goal ends with a harmless "test model" message.
 
 ## Model and cost

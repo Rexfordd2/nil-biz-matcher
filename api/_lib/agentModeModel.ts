@@ -6,7 +6,7 @@ import { AGENT_ACTION_JSON_SCHEMA } from '../../src/agentMode/schema.js'
  * plain fetch (no new packages). Set on the Vercel project:
  *
  * - CLOUDFLARE_ACCOUNT_ID: the Cloudflare account that runs Workers AI.
- * - CLOUDFLARE_AI_TOKEN: an API token with the Workers AI permission only.
+ * - CLOUDFLARE_AI_TOKEN (or CLOUDFLARE_API_TOKEN): an API token with the Workers AI permission only.
  * - AGENT_MODE_MODEL (optional): a Workers AI model id.
  *
  * With either of the first two missing, Agent mode stays on the test model
@@ -19,7 +19,7 @@ type FetchLike = (input: string, init: RequestInit) => Promise<Pick<Response, 'o
 
 export function workersAiConfig(env: Record<string, string | undefined> = process.env) {
 	const accountId = env.CLOUDFLARE_ACCOUNT_ID?.trim()
-	const token = env.CLOUDFLARE_AI_TOKEN?.trim()
+	const token = env.CLOUDFLARE_AI_TOKEN?.trim() || env.CLOUDFLARE_API_TOKEN?.trim()
 	if (!accountId || !token || !/^[a-f0-9]{32}$/i.test(accountId)) return null
 	const model = env.AGENT_MODE_MODEL?.trim() || DEFAULT_AGENT_MODE_MODEL
 	if (!/^@cf\/[a-z0-9._/-]+$/i.test(model)) return null

@@ -43,9 +43,19 @@ describe('POST /api/agent-mode/step', () => {
 		const bad = fakeRes()
 		await handler({ method: 'POST', headers: { authorization: 'Bearer t' }, body: { goal: '' } } as any, bad)
 		expect(bad.statusCode).toBe(400)
+		const put = fakeRes()
+		await handler({ method: 'PUT', headers: {} } as any, put)
+		expect(put.statusCode).toBe(405)
+	})
+
+	it('answers GET with enabled only while the server switch is on', async () => {
 		const get = fakeRes()
-		await handler({ method: 'GET', headers: {} } as any, get)
-		expect(get.statusCode).toBe(405)
+		await createStepHandler({ env: on, verifyUser: async () => null })({ method: 'GET', headers: {} } as any, get)
+		expect(get.statusCode).toBe(200)
+		expect(get.body).toEqual({ enabled: true })
+		const off = fakeRes()
+		await createStepHandler({ env: {}, verifyUser: async () => null })({ method: 'GET', headers: {} } as any, off)
+		expect(off.statusCode).toBe(404)
 	})
 
 	it('plans on the test model when no Cloudflare keys are set', async () => {
@@ -76,6 +86,10 @@ describe('Workers AI model', () => {
 		expect(workersAiConfig({ ...env, CLOUDFLARE_ACCOUNT_ID: '../x' })).toBeNull()
 		expect(workersAiConfig({ ...env, AGENT_MODE_MODEL: 'https://evil' })).toBeNull()
 		expect(workersAiConfig(env)?.model).toBe('@cf/meta/llama-3.3-70b-instruct-fp8-fast')
+	})
+
+	it('also takes the token as CLOUDFLARE_API_TOKEN', () => {
+		expect(workersAiConfig({ CLOUDFLARE_ACCOUNT_ID: 'a'.repeat(32), CLOUDFLARE_API_TOKEN: 'tok' })).not.toBeNull()
 	})
 
 	it('calls the Workers AI run endpoint and returns the response', async () => {

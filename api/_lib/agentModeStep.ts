@@ -45,8 +45,10 @@ export function createStepHandler(deps: { verifyUser?: VerifyUser; env?: Record<
 		res.setHeader('Cache-Control', 'no-store')
 		const env = deps.env ?? process.env
 		if (!agentModeServerEnabled(env)) return res.status(404).json({ error: 'Not found' })
+		// GET tells the browser that Agent mode is on, so it can show the button.
+		if (req.method === 'GET') return res.status(200).json({ enabled: true })
 		if (req.method !== 'POST') {
-			res.setHeader('Allow', 'POST')
+			res.setHeader('Allow', 'GET, POST')
 			return res.status(405).json({ error: 'method_not_allowed' })
 		}
 
