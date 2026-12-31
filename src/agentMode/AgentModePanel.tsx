@@ -6,11 +6,12 @@ import { executeAgentAction, highlightTarget } from './executor'
 import { goalIdeasForPath, tourIndexForPath, tourStops } from './guide'
 import type { HistoryEntry, PlannedStep } from './schema'
 import { buildPageSnapshot } from './snapshot'
+import { mergeDictation, useDictation } from './dictation'
 
 type StepLine = { id: number; text: string; tone: 'info' | 'done' | 'stop' }
 type Pending = { step: PlannedStep; resolve: (allowed: boolean) => void }
 
-/** Build-time switch for the button. The server has its own switch. */
+/** Build-time switch for the button. AgentModeGate also asks the server. */
 export function agentModeButtonEnabled(env: Record<string, unknown> = import.meta.env): boolean {
 	return switchIsOn(env.VITE_AGENT_MODE_ENABLED)
 }
@@ -66,13 +67,14 @@ function useSignedIn(): boolean {
  * saves or changes something, and it never presses send, submit, sign,
  * accept, pay, share, connect or delete: it points at that button and the
  * athlete presses it. The athlete can press Stop at any time. Shows only
- * inside /app, for a signed-in athlete, when VITE_AGENT_MODE_ENABLED is
- * "true"; the server also refuses unless AGENT_MODE_ENABLED is "true".
+ * inside /app, for a signed-in athlete. AgentModeGate loads it only when
+ * VITE_AGENT_MODE_ENABLED or the server's AGENT_MODE_ENABLED is "true", and
+ * the server refuses steps unless AGENT_MODE_ENABLED is "true".
  */
 export default function AgentModePanel() {
 	const pathname = usePathname()
 	const signedIn = useSignedIn()
-	if (!agentModeButtonEnabled() || !signedIn) return null
+	if (!signedIn) return null
 	if (!(pathname === '/app' || pathname.startsWith('/app/'))) return null
 	return <AgentModePanelInner pathname={pathname} />
 }
@@ -105,6 +107,20 @@ function AgentModePanelInner({ pathname }: { pathname: string }) {
 	const stopRef = useRef(false)
 	const pendingRef = useRef<Pending | null>(null)
 	const lineId = useRef(0)
+	const typedBeforeDictation = useRef('')
+	const dictation = useDictation(heard => setGoal(mergeDictation(typedBeforeDictation.current, heard, AGENT_MODE_GOAL_MAX_CHARS)))
+	const goalBoxRef = useRef<HTMLTextAreaElement | null>(null)
+	const pressMic = () => {
+		if (dictation.listening) {
+			dictation.stop()
+			return
+		}
+		if (!dictation.supported) {
+			goalBoxRef.current?.focus()
+		}
+		typedBeforeDictation.current = goal
+		dictation.start()
+	}
 
 	useEffect(() => {
 		pathnameRef.current = pathname
@@ -257,7 +273,7 @@ function AgentModePanelInner({ pathname }: { pathname: string }) {
 	const ideas = nextIdeas.length ? nextIdeas : pageIdeas
 
 	return (
-		<div data-agent-ignore data-testid="agent-mode" className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-50 flex flex-col items-end gap-3 md:bottom-4">
+		<div data-agent-ignore data-testid="agent-mode" className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-50 flex flex-col items-end gap-3 md:bottom-6 md:right-6">
 			{open ? (
 				<section
 					aria-label="Agent mode"
@@ -293,7 +309,9 @@ function AgentModePanelInner({ pathname }: { pathname: string }) {
 						<label htmlFor="agent-mode-goal" className="sr-only">
 							Goal
 						</label>
+						<div className="flex items-start gap-2">
 						<textarea
+							ref={goalBoxRef}
 							id="agent-mode-goal"
 							value={goal}
 							maxLength={AGENT_MODE_GOAL_MAX_CHARS}
@@ -303,6 +321,31 @@ function AgentModePanelInner({ pathname }: { pathname: string }) {
 							placeholder="e.g. Open my deals and show what is due next"
 							className="w-full resize-none rounded-md border border-slate-300 bg-white p-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-brass"
 						/>
+						<button
+							type="button"
+							onClick={pressMic}
+							disabled={running}
+							aria-pressed={dictation.listening}
+							aria-label={dictation.listening ? 'Stop dictation' : 'Speak your goal'}
+							className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border text-white disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-brass ${
+								dictation.listening ? 'animate-pulse border-brand-oxblood bg-brand-oxblood' : 'border-brand-brass bg-brand-navy'
+							}`}
+						>
+							<svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+								<rect x="9" y="3" width="6" height="11" rx="3" />
+								<path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+							</svg>
+						</button>
+						</div>
+						{dictation.listening ? (
+							<p aria-live="polite" className="text-xs text-brand-oxblood">Listening… tap the mic again when you&apos;re done.</p>
+						) : dictation.problem === 'blocked' ? (
+							<p aria-live="polite" className="text-xs text-slate-600">The microphone is blocked for this site. Allow it in your browser settings, or tap the mic on your keyboard.</p>
+						) : dictation.problem === 'unsupported' ? (
+							<p aria-live="polite" className="text-xs text-slate-600">This browser can&apos;t listen here. Tap the mic on your keyboard to speak instead.</p>
+						) : dictation.problem === 'failed' ? (
+							<p aria-live="polite" className="text-xs text-slate-600">I couldn&apos;t hear that. Try the mic again, or tap the mic on your keyboard.</p>
+						) : null}
 						{running ? (
 							<button type="button" onClick={stop} className="min-h-11 rounded-md bg-brand-oxblood px-3 text-sm font-semibold text-white">
 								Stop
@@ -415,9 +458,22 @@ function AgentModePanelInner({ pathname }: { pathname: string }) {
 				type="button"
 				onClick={() => setOpen(value => !value)}
 				aria-expanded={open}
-				className="inline-flex min-h-11 items-center gap-2 rounded-full border border-brand-brass bg-brand-navy px-4 text-[11px] font-semibold uppercase tracking-wider text-white shadow-glow"
+				aria-label={open ? 'Close Agent mode' : running ? 'Agent working' : 'Open Agent mode'}
+				title="Agent mode"
+				className={`relative inline-flex h-14 w-14 items-center justify-center rounded-full border-2 border-brand-brass bg-brand-navy text-white shadow-glow shadow-lg transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-brass ${
+					running ? 'animate-pulse' : ''
+				}`}
 			>
-				{running ? 'Agent working…' : 'Agent mode'}
+				{open ? (
+					<svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+						<path d="M6 6l12 12M18 6L6 18" />
+					</svg>
+				) : (
+					<svg aria-hidden="true" viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+						<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z" />
+						<path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z" />
+					</svg>
+				)}
 			</button>
 		</div>
 	)
