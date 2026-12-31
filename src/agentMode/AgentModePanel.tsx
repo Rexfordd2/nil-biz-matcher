@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabaseClient'
 import { navigate } from '../routes/RootRouter'
-import { AGENT_MODE_GOAL_MAX_CHARS, AGENT_MODE_MAX_STEPS } from './config'
+import { AGENT_MODE_GOAL_MAX_CHARS, AGENT_MODE_MAX_STEPS, switchIsOn } from './config'
 import { executeAgentAction, highlightTarget } from './executor'
 import { goalIdeasForPath, tourIndexForPath, tourStops } from './guide'
 import type { HistoryEntry, PlannedStep } from './schema'
@@ -12,7 +12,7 @@ type Pending = { step: PlannedStep; resolve: (allowed: boolean) => void }
 
 /** Build-time switch for the button. The server has its own switch. */
 export function agentModeButtonEnabled(env: Record<string, unknown> = import.meta.env): boolean {
-	return env.VITE_AGENT_MODE_ENABLED === 'true'
+	return switchIsOn(env.VITE_AGENT_MODE_ENABLED)
 }
 
 const wantsTour = (text: string) =>
@@ -257,7 +257,7 @@ function AgentModePanelInner({ pathname }: { pathname: string }) {
 	const ideas = nextIdeas.length ? nextIdeas : pageIdeas
 
 	return (
-		<div data-agent-ignore data-testid="agent-mode" className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-3">
+		<div data-agent-ignore data-testid="agent-mode" className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-50 flex flex-col items-end gap-3 md:bottom-4">
 			{open ? (
 				<section
 					aria-label="Agent mode"
