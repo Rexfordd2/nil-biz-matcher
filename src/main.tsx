@@ -5,10 +5,11 @@ import './index.css'
 import { AuthProvider } from './context/AuthContext'
 import { normalizeError } from './lib/normalizeError'
 import { initAnonIdentity } from './lib/anonIdentity'
+import { switchIsOn } from './agentMode/config'
 
 // Agent mode loads only when its build switch is on. See docs/agent-mode.md.
 const AgentModePanel =
-	import.meta.env.VITE_AGENT_MODE_ENABLED === 'true' ? lazy(() => import('./agentMode/AgentModePanel')) : null
+	switchIsOn(import.meta.env.VITE_AGENT_MODE_ENABLED) ? lazy(() => import('./agentMode/AgentModePanel')) : null
 
 // Initialize anonymous identity at app start
 initAnonIdentity()

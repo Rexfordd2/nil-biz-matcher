@@ -48,7 +48,7 @@ tour and the planner's page map follow route changes.
 | `CLOUDFLARE_AI_TOKEN` | server | API token with the Workers AI permission only |
 | `AGENT_MODE_MODEL` | server, optional | Workers AI model id; default `@cf/meta/llama-3.3-70b-instruct-fp8-fast` |
 
-Both switches are off unless set to exactly `true`. With the switches on but no
+Both switches are off unless set to `true` (case, spaces and quotes are ignored). With the switches on but no
 Cloudflare keys, every goal ends with a harmless "test model" message.
 
 ## Model and cost
