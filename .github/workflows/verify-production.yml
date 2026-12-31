@@ -1,0 +1,42 @@
+name: Verify production domains
+
+# Read-only check of the live domains. Run by hand after a release; it is not a
+# merge gate. "NIL Roster CI" (deploy-vercel.yml) is the one merge gate.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-prod:
+    name: Production Verification
+    runs-on: ubuntu-latest
+    env:
+      # GitHub does not allow the secrets context in a job-level "if", so the
+      # step below checks for missing values instead.
+      DOMAINS: ${{ secrets.DOMAINS }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
+    steps:
+      - name: Require the domain settings
+        run: |
+          if [ -z "$DOMAINS" ] && [ -z "$VERCEL_TOKEN" ]; then
+            echo "::error::Set the DOMAINS or VERCEL_TOKEN repository secret to run this check."
+            exit 1
+          fi
+
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify production domains
+        run: npm run verify:prod

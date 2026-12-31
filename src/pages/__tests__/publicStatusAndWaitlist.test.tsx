@@ -9,6 +9,14 @@ vi.mock('../../lib/supabaseClient', () => ({
 	supabase: { from: supabaseCalls.from, auth: { getSession: supabaseCalls.getSession } },
 }))
 
+// Load the page graphs while the file is collected. Each test below re-imports
+// them after resetting modules, and on a busy machine the first cold transform
+// alone could use up a test's time limit.
+await import('../Status')
+await import('../Waitlist')
+supabaseCalls.from.mockClear()
+supabaseCalls.getSession.mockClear()
+
 describe('public status page', () => {
 	it('renders without querying Supabase or echoing session and request details', async () => {
 		const { default: Status } = await import('../Status')

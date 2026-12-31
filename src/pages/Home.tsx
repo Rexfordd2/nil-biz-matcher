@@ -204,7 +204,7 @@ export default function Home() {
 							</div>
 							<div className="font-serif text-xl text-slate-900 font-semibold">1) Learn NIL 101</div>
 							<p className="text-slate-700 text-sm leading-relaxed">
-								Understand what Name, Image, and Likeness actually means, what’s allowed vs. not, basics of eligibility, disclosures, and taxes. We give plain‑language guides, short videos, and checklists so you stay compliant from day one.
+								Understand what Name, Image, and Likeness actually means, what’s allowed vs. not, basics of eligibility, disclosures, and taxes. We give plain‑language guides, short videos, and checklists to help you learn the requirements and organize information for school or compliance review.
 							</p>
 							<p className="text-slate-500 text-sm leading-relaxed">
 								We highlight key concepts like pay‑for‑play bans, school policy differences, consent for minors, and why clear ad disclosures matter—so you avoid mistakes that could affect eligibility.

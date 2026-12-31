@@ -198,11 +198,11 @@ fi
 **Note:** Debug harness metrics require `VITE_DIAGNOSTICS=true` or `VITE_DEBUG_KEY` to be set for the debug routes to be accessible. In strict mode, harness unavailability will cause the check to fail.
 
 **GitHub Actions:**
-The CI pipeline (`.github/workflows/ci.yml`) automatically runs these checks on:
+The merge gate "NIL Roster CI" (`.github/workflows/deploy-vercel.yml`) runs the type check, unit tests and production build on:
 - Push to `main`, `master`, or `develop` branches
 - Pull requests targeting these branches
 
-The pipeline will fail if any check fails, preventing regressions from being merged.
+The gate fails if any of those fail. Checking the live domains is separate and manual: run the "Verify production domains" workflow (`verify-production.yml`).
 
 ### Accounts, API & Database (MVP)
 This app includes serverless API routes (under `api/`) and a SQLite database via Prisma for minimal account support.
