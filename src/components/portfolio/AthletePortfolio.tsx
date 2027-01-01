@@ -195,7 +195,7 @@ function PostViewer({ posts, index, onClose, onStep }: { posts: PortfolioMediaPo
 		return () => window.removeEventListener('keydown', onKey)
 	}, [onClose, onStep])
 	return (
-		<div role="dialog" aria-modal="true" aria-label="Post" className="pf-viewer fixed inset-0 z-[1200] flex flex-col bg-black/90 p-3 text-white sm:p-8" onClick={onClose}>
+		<div role="dialog" aria-modal="true" aria-label="Post" className="pf-viewer fixed inset-0 z-[1200] flex flex-col bg-[#050507]/[.97] p-3 backdrop-blur-md text-white sm:p-8" onClick={onClose}>
 			<div className="flex items-center justify-between text-sm">
 				<span className="opacity-70">
 					{index + 1} of {posts.length}
