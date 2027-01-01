@@ -1,0 +1,28 @@
+.pf-root { --pf-accent: #B08D57; --pf-soft: rgba(176,141,87,.18); }
+.pf-root ::selection { background: var(--pf-accent); color: #0B1428; }
+.pf-signature { color: transparent; -webkit-text-stroke: 1.5px var(--pf-accent); opacity: .22; animation: pf-float 9s ease-in-out infinite alternate; }
+.pf-lanes { color: var(--pf-accent); opacity: .35; }
+.pf-lanes path { stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: pf-draw 2.4s cubic-bezier(.3,.6,.2,1) forwards; }
+.pf-kenburns { animation: pf-kenburns 22s ease-in-out infinite alternate; transform-origin: 60% 40%; }
+.pf-in { opacity: 0; animation: pf-in 900ms cubic-bezier(.2,.75,.2,1) forwards; }
+.pf-scrollcue span { animation: pf-cue 2.2s ease-in-out infinite; transform-origin: left; }
+.pf-reveal { opacity: 0; transform: translateY(26px); transition: opacity 800ms cubic-bezier(.2,.7,.2,1), transform 800ms cubic-bezier(.2,.7,.2,1); }
+.pf-reveal.is-in { opacity: 1; transform: none; }
+.pf-marquee-track { animation: pf-marquee 32s linear infinite; }
+.pf-marquee:hover .pf-marquee-track { animation-play-state: paused; }
+
+@keyframes pf-in { from { opacity: 0; transform: translateY(38px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes pf-draw { to { stroke-dashoffset: 0; } }
+@keyframes pf-kenburns { from { transform: scale(1.04); } to { transform: scale(1.14) translate(-1.5%, 1%); } }
+@keyframes pf-float { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(24px) rotate(1deg); } }
+@keyframes pf-cue { 0%,100% { transform: scaleX(.4); } 50% { transform: scaleX(1); } }
+@keyframes pf-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-signature, .pf-lanes path, .pf-kenburns, .pf-in, .pf-scrollcue span, .pf-marquee-track { animation: none !important; }
+  .pf-lanes path { stroke-dashoffset: 0; }
+  .pf-in, .pf-reveal { opacity: 1 !important; transform: none !important; filter: none !important; transition: none !important; }
+}
+@media print {
+  .pf-reveal, .pf-in { opacity: 1 !important; transform: none !important; }
+}

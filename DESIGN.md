@@ -36,6 +36,23 @@ classes pick up the theme without per-component edits.
 - Navigation: `.nav-index-item` (sidebar, brass bar on the active item) and `.nav-tab-item`
   (mobile tabs, brass underline). Both animate in and respect reduced motion.
 
+## Atlas, viewer and portfolio (Dec 31, 2026)
+
+Direction from the Site of the Year study (docs/design/site-of-the-year-study.md).
+
+- Atlas (`src/components/atlas/`): one map plus picture cards. Businesses are brass round pins,
+  schools are navy square pins. Categories show as numbered chapters. Map tiles get a light sepia
+  filter so they sit on the paper background.
+- Viewer (`EntityDossier`): bottom sheet on phones, side panel on wide screens. Cover picture is the
+  site's own share image, else name-based art (`src/atlas/visuals.ts`). Tabs: Overview, Website,
+  Social, News & posts.
+- Portfolio (`src/components/portfolio/`): the one dark surface (#0B1428) with the athlete's own
+  brand color as the accent, their initials as the signature mark, numbered chapters, counting
+  stats and a moving interests line. Built from `buildPortfolioModel`, which only carries public
+  fields.
+- Motion is CSS and IntersectionObserver only, and every animation turns off for reduced motion.
+  On dark surfaces use `text-[#FBF7EE]`, not `text-white` (the app overrides `text-white` to ink).
+
 ## Next (needs a yes before it ships)
 
 - A hosted serif (for example Source Serif 4 or EB Garamond) for identical type on Android and

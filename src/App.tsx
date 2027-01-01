@@ -23,7 +23,6 @@ import { FitBadge, LevelBadge } from './components/ui/Badge'
 import { migrateAthleteProfile } from './utils/migrations'
 import { buildConversationScript } from './utils/conversation'
 import Discover from './components/Discover'
-import PublicProfile from './components/PublicProfile'
 import OpportunityBoard from './components/OpportunityBoard'
 import EventsPlanner from './components/EventsPlanner'
 import Welcome from './components/Welcome'
@@ -88,6 +87,8 @@ import StateRulesLookup from './components/family/StateRulesLookup'
 import FamilyBrief from './components/family/FamilyBrief'
 import FamilyToolsCard from './components/family/FamilyToolsCard'
 import { FAMILY_PATHS } from './routes/appRoutes'
+import AtlasScreen from './components/atlas/AtlasScreen'
+import ProfilePreview from './components/portfolio/ProfilePreview'
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean; error?: any }> {
 	constructor(props: { children: ReactNode }) {
@@ -613,6 +614,17 @@ function MainApp({ pathname }: MainAppProps) {
 						</>
 					)}
 
+					{tab === 'Atlas' && (
+						<>
+							<OpportunitiesSubnav currentPath={pathname} onNavigate={goToPath} />
+							<AtlasScreen
+								businesses={filteredListWithMatches}
+								onFindBusinesses={() => goToTab('Discover')}
+								onFindSchools={() => goToTab('Recruiting')}
+							/>
+						</>
+					)}
+
 					{tab === 'Businesses' && (
 						<>
 							<OpportunitiesSubnav currentPath={pathname} onNavigate={goToPath} />
@@ -889,7 +901,7 @@ function MainApp({ pathname }: MainAppProps) {
 						</>
 					)}
 
-					{tab === 'Profile Preview' && <PublicProfile athlete={((currentUser ? autosave.initialProfile : anonDraft.initialProfile) || athlete) ?? null} />}
+					{tab === 'Profile Preview' && <ProfilePreview athlete={((currentUser ? autosave.initialProfile : anonDraft.initialProfile) || athlete) ?? null} />}
 
 					{tab === 'Network' && (
 						<NetworkFoundation

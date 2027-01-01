@@ -18,6 +18,7 @@ export type AppTab =
 	| 'Welcome'
 	| 'Athlete'
 	| 'Businesses'
+	| 'Atlas'
 	| 'Discover'
 	| 'Matches'
 	| 'Deals'
@@ -64,6 +65,7 @@ export const APP_ROUTES: readonly AppRouteDef[] = [
 
 	{ path: '/app/network', tab: 'Network', destination: 'network' },
 
+	{ path: '/app/opportunities/atlas', tab: 'Atlas', destination: 'opportunities' },
 	{ path: '/app/opportunities/businesses', tab: 'Businesses', destination: 'opportunities' },
 	{ path: '/app/opportunities/discover', tab: 'Discover', destination: 'opportunities' },
 	{ path: '/app/opportunities/matches', tab: 'Matches', destination: 'opportunities' },
@@ -144,6 +146,7 @@ export type OpportunitiesSubnavItem = {
 
 export const OPPORTUNITIES_SUBNAV: readonly OpportunitiesSubnavItem[] = [
 	{ path: '/app/opportunities/pipeline', label: 'Pipeline', tab: 'Opportunities' },
+	{ path: '/app/opportunities/atlas', label: 'Atlas', tab: 'Atlas' },
 	{ path: '/app/opportunities/businesses', label: 'Businesses', tab: 'Businesses' },
 	{ path: '/app/opportunities/discover', label: 'Discover', tab: 'Discover' },
 	{ path: '/app/opportunities/matches', label: 'Matches', tab: 'Matches' },
