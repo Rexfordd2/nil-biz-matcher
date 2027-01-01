@@ -251,7 +251,7 @@ export default function PortfolioShare({ publicModel, portfolioRef, rawPortfolio
 				</div>
 			)}
 
-			<div aria-hidden style={{ position: 'absolute', left: -10000, top: 0, width: 800 }}>
+			<div aria-hidden style={{ display: 'none' }}>
 				<div ref={kitRef}>
 					<MediaKitSheet model={publicModel} link={liveLink} rates={rates} />
 				</div>

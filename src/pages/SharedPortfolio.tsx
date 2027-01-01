@@ -90,7 +90,7 @@ export default function SharedPortfolio() {
 		let live = true
 		fetch(`/api/portfolio/share?slug=${slug}`)
 			.then(async res => {
-				if (res.status === 404) return live && setState({ kind: 'missing' })
+				if (res.status === 404 || res.status === 503) return live && setState({ kind: 'missing' })
 				const body = await res.json()
 				if (!res.ok || !body.ok) throw new Error('bad')
 				const clean = sanitizeSharedModel(body.model)
