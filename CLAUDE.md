@@ -12,7 +12,7 @@ Read this first so a short session doesn't have to relearn the setup. Facts mark
 |---|---|
 | Hosting | Vercel, two projects built from main: `athlete-ledger` (athlete-ledger.vercel.app) and `athlete-ledger-beta` |
 | Database | Supabase project "NIL Roster" |
-| Live version | Production on both projects is `ec2dc84` (Dec 31). PR #38 merged to main at 20:45 UTC Jan 1; its production deploy had not shown up yet |
+| Live version | Production on both projects is `da236a4` (PR #38, deployed Jan 1, 2027) |
 
 ## Run and test (Windows cmd)
 ```
