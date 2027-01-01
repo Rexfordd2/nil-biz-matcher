@@ -1,5 +1,5 @@
 import './atlas.css'
-import { Suspense, lazy, useCallback, useMemo, useState } from 'react'
+import { Component, Suspense, lazy, useCallback, useMemo, useState, type ReactNode } from 'react'
 import type { AtlasEntity, AtlasKind } from '../../atlas/types'
 import { SAMPLE_ATLAS } from '../../atlas/sample'
 import AtlasCard from './AtlasCard'
@@ -7,6 +7,23 @@ import EntityDossier from './EntityDossier'
 
 // Loaded on demand so the map library only comes in when the Atlas opens.
 const AtlasMap = lazy(() => import('./AtlasMap'))
+
+/** Keeps a map or viewer problem from blanking the whole page. */
+class Contained extends Component<{ children: ReactNode; fallback: ReactNode; resetKey?: string | null }, { failed: boolean; key?: string | null }> {
+	state = { failed: false, key: this.props.resetKey }
+	static getDerivedStateFromError() {
+		return { failed: true }
+	}
+	static getDerivedStateFromProps(props: { resetKey?: string | null }, state: { failed: boolean; key?: string | null }) {
+		return props.resetKey !== state.key ? { failed: false, key: props.resetKey } : null
+	}
+	componentDidCatch(error: unknown) {
+		console.error('[atlas]', error)
+	}
+	render() {
+		return this.state.failed ? this.props.fallback : this.props.children
+	}
+}
 
 type Props = {
 	entities: AtlasEntity[]
@@ -137,9 +154,11 @@ export default function Atlas({ entities, onFindBusinesses, onFindSchools, sampl
 			<div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
 				<div className={`${view === 'map' ? 'block' : 'hidden'} lg:block`}>
 					<div className="lg:sticky lg:top-4">
+						<Contained fallback={<p className="rounded-2xl border border-dashed border-[#E3D8C3] p-8 text-center text-sm text-[#13203B]/70">The map couldn't load. The cards still work.</p>}>
 						<Suspense fallback={<div className="atlas-shimmer relative h-[62vh] rounded-2xl border border-[#E3D8C3] bg-[#F0E9DB] lg:h-[calc(100vh-8rem)] lg:max-h-[760px]" />}>
 							<AtlasMap entities={shown} selectedId={hoverId || openId} onSelect={setOpenId} className="h-[62vh] lg:h-[calc(100vh-8rem)] lg:max-h-[760px]" />
 						</Suspense>
+						</Contained>
 					</div>
 				</div>
 				<div className={`${view === 'gallery' ? 'block' : 'hidden'} lg:block`}>
@@ -155,7 +174,9 @@ export default function Atlas({ entities, onFindBusinesses, onFindSchools, sampl
 				</div>
 			</div>
 
-			<EntityDossier entity={open} onClose={() => setOpenId(null)} onOpenNext={shown.length > 1 ? step : undefined} />
+			<Contained resetKey={openId} fallback={null}>
+				<EntityDossier entity={open} onClose={() => setOpenId(null)} onOpenNext={shown.length > 1 ? step : undefined} />
+			</Contained>
 		</div>
 	)
 }

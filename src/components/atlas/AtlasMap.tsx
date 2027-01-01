@@ -29,17 +29,45 @@ function markerIcon(e: AtlasEntity, selected: boolean) {
 	})
 }
 
+function hasSize(map: L.Map): boolean {
+	const size = map.getSize()
+	return size.x > 0 && size.y > 0
+}
+
 function FitToPoints({ points, selected }: { points: Array<[number, number]>; selected?: [number, number] }) {
 	const map = useMap()
 	const key = points.map(p => p.join(',')).join('|')
+	const fit = () => {
+		if (points.length === 0 || !hasSize(map)) return
+		try {
+			if (points.length === 1) map.setView(points[0], 11, { animate: false })
+			else map.fitBounds(L.latLngBounds(points), { padding: [40, 40], maxZoom: 12, animate: false })
+		} catch {
+			/* map not ready yet */
+		}
+	}
+	useEffect(fit, [key, map]) // eslint-disable-line react-hooks/exhaustive-deps
+	// The map can start hidden (phone card view). Refit once it gets a size.
 	useEffect(() => {
-		if (points.length === 0) return
-		if (points.length === 1) map.setView(points[0], 11)
-		else map.fitBounds(L.latLngBounds(points), { padding: [40, 40], maxZoom: 12 })
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [key, map])
+		const el = map.getContainer()
+		if (typeof ResizeObserver === 'undefined') return
+		let had = hasSize(map)
+		const ro = new ResizeObserver(() => {
+			map.invalidateSize({ animate: false })
+			const now = hasSize(map)
+			if (now && !had) fit()
+			had = now
+		})
+		ro.observe(el)
+		return () => ro.disconnect()
+	}, [map, key]) // eslint-disable-line react-hooks/exhaustive-deps
 	useEffect(() => {
-		if (selected) map.flyTo(selected, Math.max(map.getZoom(), 8), { duration: 0.6 })
+		if (!selected || !hasSize(map)) return
+		try {
+			map.flyTo(selected, Math.max(map.getZoom() || 4, 8), { duration: 0.6 })
+		} catch {
+			/* ignore */
+		}
 	}, [selected?.[0], selected?.[1], map]) // eslint-disable-line react-hooks/exhaustive-deps
 	return null
 }
