@@ -1,7 +1,9 @@
 import type { PortfolioPost } from '../types'
 import { safeHref } from '../atlas/links'
+import { isCloudMedia } from './cloudPath'
 
 export const MAX_POSTS = 24
+/** Photos saved inside the profile itself. Photos in cloud storage don't count. */
 export const MAX_PHOTO_POSTS = 12
 /** Longest side of an uploaded photo after resizing. */
 export const PHOTO_EDGE = 1280
@@ -54,7 +56,7 @@ export function cleanPosts(input: unknown): PortfolioPost[] {
 	let photos = 0
 	for (const p of input as PortfolioPost[]) {
 		if (!p || typeof p !== 'object' || (p.kind !== 'photo' && p.kind !== 'video') || typeof p.src !== 'string') continue
-		if (p.kind === 'photo') {
+		if (p.kind === 'photo' && !isCloudMedia(p.src)) {
 			if (photos >= MAX_PHOTO_POSTS) continue
 			photos++
 		}

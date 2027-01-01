@@ -168,6 +168,7 @@ function PostTile({ post: p, index, onOpen }: { post: PortfolioMediaPost; index:
 			<button type="button" onClick={onOpen} aria-label={label} className="group relative block w-full text-left">
 				{p.kind === 'photo' && p.image && <img src={p.image} alt={p.caption || ''} loading="lazy" className="w-full object-cover transition duration-700 group-hover:scale-[1.04]" />}
 				{p.kind === 'video' && p.deviceSrc && <DeviceVideo src={p.deviceSrc} className="aspect-[4/5] w-full object-cover" />}
+				{p.kind === 'video' && p.fileUrl && <video src={p.fileUrl} className="aspect-[4/5] w-full object-cover" muted playsInline loop autoPlay preload="metadata" />}
 				{p.kind === 'video' && p.video && (
 					<div className="pf-video-card flex aspect-[4/5] w-full flex-col justify-between p-4">
 						<span className="text-[11px] font-semibold uppercase tracking-[.2em] text-[var(--pf-accent)]">{p.video.platform}</span>
@@ -207,6 +208,7 @@ function PostViewer({ posts, index, onClose, onStep }: { posts: PortfolioMediaPo
 			<div className="flex min-h-0 flex-1 items-center justify-center py-3" onClick={e => e.stopPropagation()}>
 				{p.kind === 'photo' && p.image && <img src={p.image} alt={p.caption || ''} className="max-h-full max-w-full rounded-xl object-contain" />}
 				{p.kind === 'video' && p.deviceSrc && <DeviceVideo src={p.deviceSrc} controls className="max-h-full max-w-full rounded-xl" />}
+				{p.kind === 'video' && p.fileUrl && <video src={p.fileUrl} controls playsInline preload="metadata" className="max-h-full max-w-full rounded-xl" />}
 				{p.kind === 'video' && p.video?.embedUrl && (
 					<iframe src={p.video.embedUrl} title={p.caption || 'Video'} className="aspect-video w-full max-w-4xl rounded-xl" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
 				)}
@@ -229,9 +231,15 @@ function PostViewer({ posts, index, onClose, onStep }: { posts: PortfolioMediaPo
 	)
 }
 
-type Props = { model: PortfolioModel; /** Shown above the page, for example "Example athlete". */ note?: string }
+type Props = {
+	model: PortfolioModel
+	/** Shown above the page, for example "Example athlete". */
+	note?: string
+	/** A contact form or button, shown in the closing chapter (the shared page uses this). */
+	contact?: React.ReactNode
+}
 
-export default function AthletePortfolio({ model: m, note }: Props) {
+export default function AthletePortfolio({ model: m, note, contact }: Props) {
 	const root = useRef<HTMLDivElement>(null)
 	useReveal(root)
 
@@ -240,6 +248,7 @@ export default function AthletePortfolio({ model: m, note }: Props) {
 		m.posts.length > 0 && { id: 'posts', title: 'Posts' },
 		m.stats.length > 0 && { id: 'numbers', title: 'By the numbers' },
 		m.film.length > 0 && { id: 'film', title: 'Film' },
+		(m.references || []).length > 0 && { id: 'references', title: 'In their words' },
 		(m.interests.length || m.traits.length || m.samplePosts.length || m.logos.length) && { id: 'brand', title: 'Brand' },
 		{ id: 'work', title: 'Work with me' },
 	].filter(Boolean) as Array<{ id: string; title: string }>
@@ -446,6 +455,22 @@ export default function AthletePortfolio({ model: m, note }: Props) {
 								)}
 							</Chapter>
 						)
+					if (c.id === 'references')
+						return (
+							<Chapter key={c.id} n={n} id={c.id} title={c.title}>
+								<div className="grid gap-5 md:grid-cols-2">
+									{m.references.map((r, k) => (
+										<figure key={k} className="pf-reveal rounded-2xl border border-[color:var(--pf-fg-10)] p-5" style={{ transitionDelay: `${k * 80}ms` }}>
+											<blockquote className="pf-display text-lg leading-snug text-[color:var(--pf-fg)]">“{r.quote}”</blockquote>
+											<figcaption className="mt-4 text-sm text-[color:var(--pf-fg-80)]">
+												{[r.name, r.role, r.organization].filter(Boolean).join(' · ')}
+											</figcaption>
+										</figure>
+									))}
+								</div>
+								<p className="mt-4 text-xs text-[color:var(--pf-fg-50)]">Shared by the athlete.</p>
+							</Chapter>
+						)
 					return (
 						<Chapter key={c.id} n={n} id={c.id} title={c.title}>
 							<div className="grid gap-8 lg:grid-cols-[3fr_2fr]">
@@ -453,6 +478,7 @@ export default function AthletePortfolio({ model: m, note }: Props) {
 									<p className="pf-display text-[clamp(1.4rem,3.4vw,2.2rem)] leading-snug text-[color:var(--pf-fg)]">
 										Brands and schools can reach {first} through NIL Roster.
 									</p>
+									{contact}
 									<div className="flex flex-wrap gap-2">
 										{m.socials.map(s =>
 											s.url ? (

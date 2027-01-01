@@ -3,6 +3,7 @@ import { getMinorSafeVisibility, getPublicAvailabilityLabels } from '../lib/publ
 import { safeHref } from '../atlas/links'
 import { designTokens, hexColor, type DesignId, type DesignTokens } from './designs'
 import { cleanPosts, isDeviceVideo, parseVideoLink, type VideoLink } from './media'
+import { cloudPathOf } from './cloudPath'
 
 export type PortfolioStat = {
 	label: string
@@ -16,7 +17,20 @@ export type PortfolioStat = {
 }
 
 /** One photo or video on the page. Videos kept only on the athlete's device show on their own preview. */
-export type PortfolioMediaPost = { id: string; kind: 'photo' | 'video'; image?: string; video?: VideoLink; deviceSrc?: string; caption?: string }
+export type PortfolioMediaPost = {
+	id: string
+	kind: 'photo' | 'video'
+	image?: string
+	video?: VideoLink
+	deviceSrc?: string
+	/** A video file saved to cloud storage, played on the page. */
+	fileUrl?: string
+	/** Where the file sits in cloud storage. Kept on a shared copy so the server can sign a fresh link. */
+	cloudPath?: string
+	caption?: string
+}
+
+export type PortfolioRef = { role: string; organization?: string; name?: string; quote: string }
 
 /** A line of proof, with where it came from. */
 export type PortfolioProof = { label: string; value: string; source: string }
@@ -55,7 +69,20 @@ export type PortfolioModel = {
 	collective?: string
 	samplePosts: string[]
 	deckUrl?: string
+	references: PortfolioRef[]
 	minorsMode: boolean
+}
+
+export type PortfolioModelOptions = {
+	minorsMode: boolean
+	/** The athlete's own preview, which may show videos kept on their device. */
+	owner?: boolean
+	/** The made-up demo athlete. */
+	sample?: boolean
+	/** Signed links for files in cloud storage, by storage path. */
+	mediaUrls?: Record<string, string>
+	/** Keep cloud files that have no link yet, for a shared copy the server signs later. */
+	keepCloudPaths?: boolean
 }
 
 const DEFAULT_ACCENT = '#B08D57'
@@ -97,10 +124,20 @@ function initialsOf(name: string): string {
 	)
 }
 
-function buildPosts(a: AthleteProfile, owner: boolean, sample: boolean): PortfolioMediaPost[] {
+function buildPosts(a: AthleteProfile, opts: PortfolioModelOptions): PortfolioMediaPost[] {
+	const owner = Boolean(opts.owner)
+	const sample = Boolean(opts.sample)
 	const out: PortfolioMediaPost[] = []
 	for (const p of cleanPosts(a.portfolio?.posts)) {
 		const caption = clean(p.caption, 280)
+		const cloudPath = cloudPathOf(p.src)
+		if (cloudPath) {
+			const signed = safeImage(opts.mediaUrls?.[cloudPath])
+			if (!signed && !opts.keepCloudPaths) continue
+			if (p.kind === 'photo') out.push({ id: p.id, kind: 'photo', image: signed, cloudPath, caption })
+			else out.push({ id: p.id, kind: 'video', fileUrl: signed, cloudPath, caption })
+			continue
+		}
 		if (p.kind === 'photo') {
 			// Drawn placeholder pictures are allowed only for the made-up demo athlete.
 			const image = safeImage(p.src) || (sample && /^data:image\/svg\+xml;base64,[a-z0-9+/=]+$/i.test(p.src) ? p.src : undefined)
@@ -111,6 +148,19 @@ function buildPosts(a: AthleteProfile, owner: boolean, sample: boolean): Portfol
 			const video = parseVideoLink(p.src)
 			if (video) out.push({ id: p.id, kind: 'video', video, caption })
 		}
+	}
+	return out
+}
+
+/** References never show a person's name in minors' mode, or without their OK. */
+function buildReferences(a: AthleteProfile, minorsMode: boolean): PortfolioRef[] {
+	const out: PortfolioRef[] = []
+	for (const r of a.portfolio?.references || []) {
+		const role = clean(r?.role, 60)
+		const quote = clean(r?.quote, 400)
+		if (!role || !quote) continue
+		out.push({ role, quote, organization: clean(r.organization, 80), name: !minorsMode && r.namePublic ? clean(r.name, 80) : undefined })
+		if (out.length >= 4) break
 	}
 	return out
 }
@@ -132,7 +182,7 @@ function buildProof(a: AthleteProfile): PortfolioProof[] {
 	return out.slice(0, 6)
 }
 
-export function buildPortfolioModel(a: AthleteProfile, opts: { minorsMode: boolean; /** The athlete's own preview, which may show videos kept on their device. */ owner?: boolean; /** The made-up demo athlete. */ sample?: boolean }): PortfolioModel {
+export function buildPortfolioModel(a: AthleteProfile, opts: PortfolioModelOptions): PortfolioModel {
 	const shown = getMinorSafeVisibility(opts.minorsMode)
 	const name = clean(a.name, 80) || 'Athlete'
 	const brand = (a.mediaKit?.brandColors || []).map(hexColor).filter(Boolean) as string[]
@@ -167,7 +217,7 @@ export function buildPortfolioModel(a: AthleteProfile, opts: { minorsMode: boole
 		accentSoft: tokens.accentSoft,
 		design: tokens.design,
 		tokens,
-		posts: buildPosts(a, Boolean(opts.owner), Boolean(opts.sample)),
+		posts: buildPosts(a, opts),
 		proof: buildProof(a),
 		stats: stats.slice(0, 8),
 		film: (a.gameFilm || [])
@@ -189,6 +239,7 @@ export function buildPortfolioModel(a: AthleteProfile, opts: { minorsMode: boole
 		collective: clean(a.nil?.associatedCollective?.name, 80),
 		samplePosts: list(a.mediaKit?.samplePosts, 4, 200),
 		deckUrl: safeHref(a.mediaKit?.externalDeckUrl),
+		references: buildReferences(a, opts.minorsMode),
 		minorsMode: opts.minorsMode,
 	}
 }

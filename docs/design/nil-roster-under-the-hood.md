@@ -65,17 +65,50 @@ added, so the athlete stays inside NIL Roster.
 
 ## 5. Data and privacy
 
-- Photos are resized and stripped of location data on the device, then saved with the
-  profile. Twelve photos at most until cloud storage exists.
+- Photos are resized and stripped of location data on the device. With cloud media on
+  (VITE_ENABLE_CLOUD_MEDIA), photos and video files up to 50 MB go to the private
+  portfolio-media bucket, one folder per user, shown through signed links. Without it,
+  twelve photos at most are saved with the profile.
 - Video files stay on the device (IndexedDB) and show only on the owner's own preview.
   Video links (YouTube, Vimeo, Hudl and others) show on the public page.
 - Minors: posts and contact details follow the existing minors mode; nothing from a minor's
   profile is used in public examples.
 
-## 6. Needs Guy's yes
+- Share links (/p/<12 letters>) are a snapshot the athlete makes and can turn off. Pages are
+  noindex. The browser rebuilds the page from the stored copy with the same checks as the
+  app, so a tampered copy can't add links or scripts. Under 18, a parent or guardian must type
+  their name and approve before the link works (database rule), and the city, social links
+  and reference names stay off.
+- People reach the athlete through a contact form on the page; the athlete's email is never
+  shown. Messages land in the athlete's inbox under Share and export.
 
-1. Supabase Storage bucket for photos and videos (cloud storage, may cost money at scale).
-2. IRS EO BMF import into a new table (DB migration).
+## 6. Tools for every role (Team Hub, /app/team)
+
+| Role | New | Already there |
+| --- | --- | --- |
+| Athlete | Share link, portfolio PDF, media kit PDF, data download, rate card, contract check, references | Atlas, Recruiting Desk, deals and tax set-aside |
+| Parent or guardian | Guardian approval and inbox for minors, contract check | Family brief, agent check, state rules |
+| Coach | Prospect board, references for athletes | State rules, NIL Hub |
+| Recruiter | Prospect board with stages, ratings, follow-ups and CSV | Program search, Atlas |
+| Manager or agent | Client board, rate card, contract check | Agent check, pipeline |
+| School or club admin | Contract check, roster board | Deal log and compliance CSV, state rules |
+
+The rate card and contract check run on the device. Rates are starting ranges, and the
+contract check is not legal advice.
+
+## 7. Nonprofits from the IRS list
+
+The IRS Exempt Organizations Business Master File is loaded into nonprofit_orgs by
+scripts/import-irs-eo-bmf.mjs (one state or all, --dry-run to count first). The Atlas
+sponsor panel searches it by state, city, name and focus (sports, youth, schools,
+community foundations, civic clubs) when VITE_ENABLE_NONPROFIT_SEARCH is on. Each result
+links to its public filings on ProPublica.
+
+## 8. Needs Guy's yes
+
+1. Built, waiting: apply the two migrations and turn on the three switches. Supabase's free
+   plan holds 1 GB of files; more needs the Pro plan (about $25 a month).
+2. Built, waiting: run the IRS import after the nonprofit migration.
 3. Yelp Fusion or other paid data keys.
 4. Houze read API for NIL Roster (Houze repo change).
 5. Vanta and GameSpeed export of verified numbers.

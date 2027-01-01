@@ -3,6 +3,7 @@ import App from '../App'
 import Home from '../pages/Home'
 import Demo from '../pages/Demo'
 import Showcase from '../pages/Showcase'
+import SharedPortfolio from '../pages/SharedPortfolio'
 import Terms from '../pages/Terms'
 import Privacy from '../pages/Privacy'
 import Onboarding from '../pages/Onboarding'
@@ -29,6 +30,7 @@ type RouteEntry =
 	| { key: 'home' }
 	| { key: 'demo' }
 	| { key: 'showcase' }
+	| { key: 'shared_portfolio' }
 	| { key: 'waitlist' }
 	| { key: 'login' }
 	| { key: 'signup' }
@@ -50,6 +52,7 @@ function parseLocation(pathname: string): RouteEntry {
 	if (pathname === '/' || pathname === '') return { key: 'home' }
 	if (pathname.startsWith('/demo')) return { key: 'demo' }
 	if (pathname === '/showcase') return { key: 'showcase' }
+	if (/^\/p\/[A-Za-z0-9]{10,24}\/?$/.test(pathname)) return { key: 'shared_portfolio' }
 	if (pathname.startsWith('/waitlist')) return { key: 'waitlist' }
 	if (pathname.startsWith('/auth/login')) return { key: 'login' }
 	if (pathname.startsWith('/auth/signup')) return { key: 'signup' }
@@ -150,6 +153,8 @@ export default function RootRouter() {
 				return <Demo />
 			case 'showcase':
 				return <Showcase />
+			case 'shared_portfolio':
+				return <SharedPortfolio />
 			case 'waitlist':
 				return <Waitlist />
 			case 'health':
