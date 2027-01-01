@@ -48,7 +48,7 @@ export default function Resources({ onGoVendors }: { onGoVendors?: () => void })
 		<div className="space-y-6">
 			<header className="space-y-2">
 				<h2 className="headline text-2xl">NIL Resource Hub</h2>
-				<p className="text-black/70">Curated links to help you learn fast, stay compliant, and build your brand.</p>
+				<p className="text-black/70">Curated links to help you learn the requirements, organize information for school or compliance review, and build your brand.</p>
 			</header>
 
 			<Card>

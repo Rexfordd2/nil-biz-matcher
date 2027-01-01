@@ -1,3 +1,4 @@
+import { usePageTitle } from '../hooks/usePageTitle'
 import { TERMS_VERSION } from '../constants/legal'
 import { BUILD_ID } from '../lib/buildInfo'
 
@@ -6,26 +7,27 @@ const ENV_MODE: string = (import.meta.env.VITE_ENV as string) || (import.meta.en
 
 // Public page: it must not probe Supabase, read the session, or echo request details.
 const LIVE_FEATURES: string[] = [
-	'Public homepage at `/` with hero video + how-to steps + CTAs',
-	'The app under `/app/*` opens after you create a free account or log in',
-	'Terms acceptance required on signup + Terms/Privacy pages',
-	'Role selection + minors guardian acknowledgment',
-	'Onboarding quickstart + reopen link',
-	'Password UX: show/hide, confirm, forgot password + `/auth/reset`',
-	'Disclaimer banner on Vendor Directory + NIL Hub',
-	'Training log moved to Extras'
+	'Public homepage with an overview of how NIL Roster works',
+	'The app opens after you create a free account or log in',
+	'Terms of Use and Privacy Notice, accepted at signup',
+	'Role selection, with guardian acknowledgment for minors',
+	'Getting-started guide you can reopen at any time',
+	'Password reset by email',
+	'Disclaimers on the Vendor Directory and NIL Hub',
+	'Training log, found under Extras'
 ]
 
 // Edit this array whenever we need to communicate beta limitations
 const KNOWN_LIMITATIONS: string[] = [
-	'Vendor discovery limited to local search; national brand outreach in development',
-	'Email/SMS notifications are basic; richer templates and preferences pending',
-	'Some pages use placeholder educational copy; polishing in progress'
+	'Vendor discovery covers local search only; national brands are not included yet',
+	'Email and SMS notifications are basic, with few preferences',
+	'Some educational pages are short and still being expanded'
 ]
 
 export default function Status() {
+	usePageTitle('Current Site Status | NIL Roster')
 	return (
-		<div className="mx-auto max-w-3xl px-4 md:px-6 py-10 space-y-8">
+		<main className="mx-auto max-w-3xl px-4 md:px-6 py-10 space-y-8">
 			<header>
 				<h1 className="text-3xl font-bold mb-2">Current Site Status</h1>
 				<p className="text-sm text-foreground/70">
@@ -64,6 +66,6 @@ export default function Status() {
 					.
 				</p>
 			</section>
-		</div>
+		</main>
 	)
 }

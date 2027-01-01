@@ -42,7 +42,7 @@ export default {
 					navy: '#0E2347',
 					gold: '#B08D57',
 					brass: '#B08D57',
-					brassDeep: '#8A6A3B',
+					brassDeep: '#826334',
 					oxblood: '#7A1F2B',
 					forest: '#2F5D46'
 				},

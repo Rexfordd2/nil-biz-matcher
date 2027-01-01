@@ -3,6 +3,8 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import RecruitingDesk from '../RecruitingDesk'
 import RecruitingSubnav from '../../RecruitingSubnav'
+// Imported here, not inside the test, so loading the page is not part of the test's time limit.
+import { deskBlastWarning } from '../../RecruitingBlast'
 import { deskOps, emptyDeskStore, DESK_STORAGE_KEY } from '../../../recruiting/desk/storage'
 import { emptyOfferInput } from '../../../recruiting/desk/offers'
 import type { DeskStore } from '../../../recruiting/desk/types'
@@ -101,7 +103,6 @@ describe('Recruiting Blast contact-date warning', () => {
 				delete data[k]
 			},
 		})
-		const { deskBlastWarning } = await import('../../RecruitingBlast')
 		expect(deskBlastWarning(null, '2026-12-30')).toMatch(/can't reply to you personally until June 15, 2028/)
 		expect(deskBlastWarning(null, '2028-06-15')).toBeNull()
 	})

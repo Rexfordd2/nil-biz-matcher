@@ -1,3 +1,5 @@
+import { usePageTitle } from '../hooks/usePageTitle'
+
 const EFFECTIVE_DATE = 'August 10, 2026'
 const SUPPORT_EMAIL = 'monstermasteryfb@gmail.com'
 
@@ -11,6 +13,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export default function Terms() {
+	usePageTitle('Terms of Use | NIL Roster')
 	return (
 		<main className="mx-auto max-w-3xl px-4 md:px-6 py-10 space-y-8" data-testid="terms-of-use">
 			<header className="space-y-2">

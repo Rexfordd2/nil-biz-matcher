@@ -88,7 +88,7 @@ export default function Home() {
 
 	return (
 		<div className="min-h-screen">
-			<div className="fixed top-2 right-3 text-[10px] text-slate-400" data-testid="build-id">{BUILD_ID}</div>
+			<div hidden data-testid="build-id">{BUILD_ID}</div>
 			<header className="sticky top-0 z-10 bg-background/85 backdrop-blur">
 				<div className="mx-auto max-w-6xl px-4 md:px-6 py-4 flex items-center justify-between gap-3">
 					<Wordmark />
@@ -200,11 +200,11 @@ export default function Home() {
 						<li className="card card-ruled p-5 md:p-6 flex flex-col gap-2">
 							<div className="flex items-baseline justify-between gap-3">
 								<span className="eyebrow">NIL 101</span>
-								<span className="font-serif text-2xl text-brand-brass/80" aria-hidden="true">01</span>
+								<span className="font-serif text-2xl text-brand-brassDeep" aria-hidden="true">01</span>
 							</div>
 							<div className="font-serif text-xl text-slate-900 font-semibold">1) Learn NIL 101</div>
 							<p className="text-slate-700 text-sm leading-relaxed">
-								Understand what Name, Image, and Likeness actually means, what’s allowed vs. not, basics of eligibility, disclosures, and taxes. We give plain‑language guides, short videos, and checklists so you stay compliant from day one.
+								Understand what Name, Image, and Likeness actually means, what’s allowed vs. not, basics of eligibility, disclosures, and taxes. We give plain‑language guides, short videos, and checklists to help you learn the requirements and organize information for school or compliance review.
 							</p>
 							<p className="text-slate-500 text-sm leading-relaxed">
 								We highlight key concepts like pay‑for‑play bans, school policy differences, consent for minors, and why clear ad disclosures matter—so you avoid mistakes that could affect eligibility.
@@ -213,7 +213,7 @@ export default function Home() {
 						<li className="card card-ruled p-5 md:p-6 flex flex-col gap-2">
 							<div className="flex items-baseline justify-between gap-3">
 								<span className="eyebrow">NIL 120</span>
-								<span className="font-serif text-2xl text-brand-brass/80" aria-hidden="true">02</span>
+								<span className="font-serif text-2xl text-brand-brassDeep" aria-hidden="true">02</span>
 							</div>
 							<div className="font-serif text-xl text-slate-900 font-semibold">2) Build a standout profile</div>
 							<p className="text-slate-700 text-sm leading-relaxed">
@@ -226,7 +226,7 @@ export default function Home() {
 						<li className="card card-ruled p-5 md:p-6 flex flex-col gap-2">
 							<div className="flex items-baseline justify-between gap-3">
 								<span className="eyebrow">NIL 210</span>
-								<span className="font-serif text-2xl text-brand-brass/80" aria-hidden="true">03</span>
+								<span className="font-serif text-2xl text-brand-brassDeep" aria-hidden="true">03</span>
 							</div>
 							<div className="font-serif text-xl text-slate-900 font-semibold">3) Discover the right partners</div>
 							<p className="text-slate-700 text-sm leading-relaxed">
@@ -239,7 +239,7 @@ export default function Home() {
 						<li className="card card-ruled p-5 md:p-6 flex flex-col gap-2">
 							<div className="flex items-baseline justify-between gap-3">
 								<span className="eyebrow">NIL 240</span>
-								<span className="font-serif text-2xl text-brand-brass/80" aria-hidden="true">04</span>
+								<span className="font-serif text-2xl text-brand-brassDeep" aria-hidden="true">04</span>
 							</div>
 							<div className="font-serif text-xl text-slate-900 font-semibold">4) Outreach like a pro</div>
 							<p className="text-slate-700 text-sm leading-relaxed">
@@ -252,7 +252,7 @@ export default function Home() {
 						<li className="card card-ruled p-5 md:p-6 flex flex-col gap-2">
 							<div className="flex items-baseline justify-between gap-3">
 								<span className="eyebrow">NIL 310</span>
-								<span className="font-serif text-2xl text-brand-brass/80" aria-hidden="true">05</span>
+								<span className="font-serif text-2xl text-brand-brassDeep" aria-hidden="true">05</span>
 							</div>
 							<div className="font-serif text-xl text-slate-900 font-semibold">5) Track deals, compliance, and growth</div>
 							<p className="text-slate-700 text-sm leading-relaxed">
