@@ -1,4 +1,4 @@
-import { Component, ReactNode, useEffect, useMemo, useState } from 'react'
+import { Component, ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import AthleteProfileForm from './components/AthleteProfileForm'
 import BusinessForm from './components/BusinessForm'
 import BusinessAnalysisCard from './components/BusinessAnalysisCard'
@@ -9,7 +9,7 @@ import NILHub from './pages/NILHub'
 import VendorDirectory from './components/VendorDirectory'
 import Deals from './components/Deals'
 import { ToastProvider, useToast } from './components/ui/Toast'
-import { AthleteProfile, Business } from './types'
+import { AthleteProfile, Business, type PortfolioSettings } from './types'
 import { load, save } from './utils/storage'
 import { updateUserBusinessProfile, upsertBusinessCanonical, saveUserBusiness } from './services/userBusinesses'
 import { useMyBusinesses } from './hooks/useMyBusinesses'
@@ -23,7 +23,6 @@ import { FitBadge, LevelBadge } from './components/ui/Badge'
 import { migrateAthleteProfile } from './utils/migrations'
 import { buildConversationScript } from './utils/conversation'
 import Discover from './components/Discover'
-import PublicProfile from './components/PublicProfile'
 import OpportunityBoard from './components/OpportunityBoard'
 import EventsPlanner from './components/EventsPlanner'
 import Welcome from './components/Welcome'
@@ -88,6 +87,8 @@ import StateRulesLookup from './components/family/StateRulesLookup'
 import FamilyBrief from './components/family/FamilyBrief'
 import FamilyToolsCard from './components/family/FamilyToolsCard'
 import { FAMILY_PATHS } from './routes/appRoutes'
+import AtlasScreen from './components/atlas/AtlasScreen'
+import ProfilePreview from './components/portfolio/ProfilePreview'
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean; error?: any }> {
 	constructor(props: { children: ReactNode }) {
@@ -412,6 +413,24 @@ function MainApp({ pathname }: MainAppProps) {
 
 	// Profile used by the family and protection tools (same source as Network and Career Studio).
 	const familyAthlete: AthleteProfile | null = ((currentUser ? autosave.initialProfile : anonDraft.initialProfile) || athlete) ?? null
+
+	// Portfolio design, colors and posts are set in the brand studio, apart from the profile form.
+	const [portfolioDraft, setPortfolioDraft] = useState<PortfolioSettings | undefined>(undefined)
+	const portfolioDraftRef = useRef<PortfolioSettings | undefined>(undefined)
+	const latestProfileRef = useRef<AthleteProfile | null>(null)
+	const withPortfolio = (p: AthleteProfile): AthleteProfile => (portfolioDraftRef.current ? { ...p, portfolio: portfolioDraftRef.current } : p)
+	const previewAthlete: AthleteProfile | null = familyAthlete ? { ...(latestProfileRef.current || familyAthlete), portfolio: portfolioDraft ?? (latestProfileRef.current || familyAthlete).portfolio } : null
+	function onPortfolioChange(next: PortfolioSettings) {
+		portfolioDraftRef.current = next
+		setPortfolioDraft(next)
+		const base = latestProfileRef.current || familyAthlete
+		if (!base) return
+		const merged = { ...base, portfolio: next }
+		latestProfileRef.current = merged
+		setAthlete(merged)
+		if (currentUser) autosave.onDraftChange(merged)
+		else anonDraft.onDraftChange(merged)
+	}
 	const guardianBannerTabs: Tab[] = ['NIL Hub', 'Guidelines', 'Agent Check', 'State Rules']
 
 	return (
@@ -579,7 +598,9 @@ function MainApp({ pathname }: MainAppProps) {
 							<AthleteProfileForm
 								key={`${currentUser?.id || 'anon'}:${currentUser ? (autosave.initialProfile ? 'loaded' : 'new') : (anonDraft.initialProfile ? 'loaded' : 'new')}`}
 								value={currentUser ? (autosave.initialProfile ?? undefined) : (anonDraft.initialProfile ?? undefined)}
-								onSave={async (a) => {
+								onSave={async (raw) => {
+									const a = withPortfolio(raw)
+									latestProfileRef.current = a
 									setAthlete(a)
 									if (currentUser) {
 										autosave.onDraftChange(a)
@@ -598,7 +619,9 @@ function MainApp({ pathname }: MainAppProps) {
 										}
 									}
 								}}
-								onChange={(draft) => {
+								onChange={(raw) => {
+									const draft = withPortfolio(raw)
+									latestProfileRef.current = draft
 									setAthlete(draft)
 									if (currentUser) {
 										autosave.onDraftChange(draft)
@@ -610,6 +633,18 @@ function MainApp({ pathname }: MainAppProps) {
 							<div className="flex justify-end">
 								<Button onClick={runMatches} className="red-glow">Evaluate Matches</Button>
 							</div>
+						</>
+					)}
+
+					{tab === 'Atlas' && (
+						<>
+							<OpportunitiesSubnav currentPath={pathname} onNavigate={goToPath} />
+							<AtlasScreen
+								businesses={filteredListWithMatches}
+								onFindBusinesses={() => goToTab('Discover')}
+								onFindSchools={() => goToTab('Recruiting')}
+								hints={{ area: familyAthlete?.location, school: familyAthlete?.school, sport: familyAthlete?.sports?.[0]?.sportName }}
+							/>
 						</>
 					)}
 
@@ -889,7 +924,7 @@ function MainApp({ pathname }: MainAppProps) {
 						</>
 					)}
 
-					{tab === 'Profile Preview' && <PublicProfile athlete={((currentUser ? autosave.initialProfile : anonDraft.initialProfile) || athlete) ?? null} />}
+					{tab === 'Profile Preview' && <ProfilePreview athlete={previewAthlete} onPortfolioChange={onPortfolioChange} />}
 
 					{tab === 'Network' && (
 						<NetworkFoundation

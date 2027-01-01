@@ -12,10 +12,22 @@ import { isDemoMode } from '../config/appMode'
 import { useAuth } from '../context/AuthContext'
 import { goToLogin } from '../lib/auth/navigation'
 import AuthDebugPanel from '../components/AuthDebugPanel'
+import Atlas from '../components/atlas/Atlas'
+import AthletePortfolio from '../components/portfolio/AthletePortfolio'
+import { buildPortfolioModel } from '../portfolio/model'
+import { SAMPLE_PORTFOLIO_ATHLETE } from '../portfolio/sampleAthlete'
+
+type DemoTab = 'discover' | 'recruiting' | 'atlas' | 'portfolio'
+
+function initialDemoTab(): DemoTab {
+	if (typeof window === 'undefined') return 'discover'
+	const view = new URLSearchParams(window.location.search).get('view')
+	return view === 'atlas' || view === 'portfolio' ? view : 'discover'
+}
 
 export default function Demo() {
 	const { user } = useAuth()
-	const [activeTab, setActiveTab] = useState<'discover' | 'recruiting'>('discover')
+	const [activeTab, setActiveTab] = useState<DemoTab>(() => initialDemoTab())
 	const [searchParams, setSearchParams] = useState<{ what?: string; where?: string; sport?: string; location?: string }>({})
 
 	// Install dev-only network guard
@@ -146,7 +158,7 @@ export default function Demo() {
 			)}
 
 			<main className="mx-auto max-w-6xl px-4 md:px-6 py-6">
-				<div className="flex items-center gap-2 mb-6">
+				<div className="flex flex-wrap items-center gap-2 mb-6">
 					<Button
 						variant={activeTab === 'discover' ? 'primary' : 'secondary'}
 						onClick={() => setActiveTab('discover')}
@@ -159,6 +171,18 @@ export default function Demo() {
 					>
 						Recruiting
 					</Button>
+					<Button
+						variant={activeTab === 'atlas' ? 'primary' : 'secondary'}
+						onClick={() => setActiveTab('atlas')}
+					>
+						Atlas
+					</Button>
+					<Button
+						variant={activeTab === 'portfolio' ? 'primary' : 'secondary'}
+						onClick={() => setActiveTab('portfolio')}
+					>
+						Portfolio
+					</Button>
 					{(searchParams.what || searchParams.sport) && (
 						<Button onClick={handleShare} variant="ghost" className="ml-auto">
 							Share Results
@@ -166,7 +190,11 @@ export default function Demo() {
 					)}
 				</div>
 
-				{activeTab === 'discover' ? (
+				{activeTab === 'atlas' ? (
+					<Atlas entities={[]} sampleOnly />
+				) : activeTab === 'portfolio' ? (
+					<AthletePortfolio model={buildPortfolioModel(SAMPLE_PORTFOLIO_ATHLETE, { minorsMode: false })} note="Example athlete. A made-up profile to show the portfolio style." />
+				) : activeTab === 'discover' ? (
 					<DemoDiscover
 						initialWhat={searchParams.what}
 						initialWhere={searchParams.where}

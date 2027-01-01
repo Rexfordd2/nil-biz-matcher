@@ -380,6 +380,8 @@ export default function AthleteProfileForm({ value, onSave, onChange }: Props) {
 					}
 					: undefined
 			},
+			// Set in the portfolio studio, not in this form, so keep it as it is.
+			portfolio: value?.portfolio,
 			createdAt: value?.createdAt || Date.now()
 		}
 		return draft
