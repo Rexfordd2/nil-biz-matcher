@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import App from '../App'
 import Home from '../pages/Home'
 import Demo from '../pages/Demo'
+import Showcase from '../pages/Showcase'
 import Terms from '../pages/Terms'
 import Privacy from '../pages/Privacy'
 import Onboarding from '../pages/Onboarding'
@@ -27,6 +28,7 @@ import { isLocalE2EAuthBypassAllowed } from '../config/e2e'
 type RouteEntry =
 	| { key: 'home' }
 	| { key: 'demo' }
+	| { key: 'showcase' }
 	| { key: 'waitlist' }
 	| { key: 'login' }
 	| { key: 'signup' }
@@ -47,6 +49,7 @@ type RouteEntry =
 function parseLocation(pathname: string): RouteEntry {
 	if (pathname === '/' || pathname === '') return { key: 'home' }
 	if (pathname.startsWith('/demo')) return { key: 'demo' }
+	if (pathname === '/showcase') return { key: 'showcase' }
 	if (pathname.startsWith('/waitlist')) return { key: 'waitlist' }
 	if (pathname.startsWith('/auth/login')) return { key: 'login' }
 	if (pathname.startsWith('/auth/signup')) return { key: 'signup' }
@@ -145,6 +148,8 @@ export default function RootRouter() {
 				return <Home />
 			case 'demo':
 				return <Demo />
+			case 'showcase':
+				return <Showcase />
 			case 'waitlist':
 				return <Waitlist />
 			case 'health':
