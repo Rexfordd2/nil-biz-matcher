@@ -48,10 +48,12 @@ function CountUp({ stat }: { stat: PortfolioStat }) {
 		const io = new IntersectionObserver(entries => {
 			if (!entries.some(e => e.isIntersecting)) return
 			io.disconnect()
-			const start = performance.now()
+			let start = -1
 			const dur = 1100
 			const tick = (t: number) => {
-				const k = Math.min(1, (t - start) / dur)
+				// The frame time can be earlier than now(), so start from the first frame.
+				if (start < 0) start = t
+				const k = Math.max(0, Math.min(1, (t - start) / dur))
 				const eased = 1 - Math.pow(1 - k, 3)
 				setText(fmt(stat.count! * eased))
 				if (k < 1) raf = requestAnimationFrame(tick)
@@ -123,7 +125,7 @@ export default function AthletePortfolio({ model: m, note }: Props) {
 					<p className="pf-in text-[11px] font-semibold uppercase tracking-[.28em] text-[var(--pf-accent)]" style={{ animationDelay: '80ms' }}>
 						{m.sportsLine || 'Athlete'}
 					</p>
-					<h1 className="mt-3 font-serif font-semibold leading-[.9] tracking-tight">
+					<h1 className="mt-3 font-serif font-semibold leading-[.9] tracking-tight text-[#FBF7EE]">
 						<span className="pf-in block text-[clamp(3rem,12vw,8rem)]" style={{ animationDelay: '160ms' }}>{first}</span>
 						{rest.length > 0 && (
 							<span className="pf-in block text-[clamp(3rem,12vw,8rem)] text-[var(--pf-accent)]" style={{ animationDelay: '260ms' }}>
