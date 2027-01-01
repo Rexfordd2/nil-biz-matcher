@@ -9,8 +9,9 @@ const COPY: Record<AppDestination, MastheadCopy> = {
 	network: { numeral: 'IV', name: 'Network', line: 'The people in your corner.' },
 	opportunities: { numeral: 'V', name: 'Opportunities', line: 'Businesses, deals and events in one ledger.' },
 	career: { numeral: 'VI', name: 'Career Studio', line: 'Your story beyond the game.' },
-	learn: { numeral: 'VII', name: 'Learn & Support', line: 'Rules, guides and trusted help.' },
-	settings: { numeral: 'VIII', name: 'Settings', line: 'Account, privacy and connected apps.' },
+	team: { numeral: 'VII', name: 'Team Hub', line: 'Tools for athletes, parents, coaches, recruiters, managers and admins.' },
+	learn: { numeral: 'VIII', name: 'Learn & Support', line: 'Rules, guides and trusted help.' },
+	settings: { numeral: 'IX', name: 'Settings', line: 'Account, privacy and connected apps.' },
 }
 
 type Props = {

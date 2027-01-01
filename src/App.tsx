@@ -89,6 +89,11 @@ import FamilyToolsCard from './components/family/FamilyToolsCard'
 import { FAMILY_PATHS } from './routes/appRoutes'
 import AtlasScreen from './components/atlas/AtlasScreen'
 import ProfilePreview from './components/portfolio/ProfilePreview'
+import TeamHub, { TeamSubnav } from './components/team/TeamHub'
+import { isMinorsModeOn, loadFamilySettings } from './utils/familySettings'
+import RateCard from './components/team/RateCard'
+import ContractCheck from './components/team/ContractCheck'
+import ProspectBoard from './components/team/ProspectBoard'
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean; error?: any }> {
 	constructor(props: { children: ReactNode }) {
@@ -945,6 +950,15 @@ function MainApp({ pathname }: MainAppProps) {
 							onExploreOpportunities={() => goToTab('Opportunities')}
 						/>
 					)}
+
+					{(tab === 'Team Hub' || tab === 'Rate Card' || tab === 'Contract Check' || tab === 'Prospect Board' || tab === 'Client Board') && (
+						<TeamSubnav currentPath={pathname} onNavigate={goToPath} />
+					)}
+					{tab === 'Team Hub' && <TeamHub onNavigate={goToPath} />}
+					{tab === 'Rate Card' && <RateCard />}
+					{tab === 'Contract Check' && <ContractCheck minor={isMinorsModeOn(loadFamilySettings(), familyAthlete?.schoolLevel)} />}
+					{tab === 'Prospect Board' && <ProspectBoard mode="prospects" />}
+					{tab === 'Client Board' && <ProspectBoard mode="clients" />}
 
 					{(tab === 'Recruiting' || tab === 'Recruiting Board' || tab === 'Recruiting Blast' || tab === 'Recruiting Desk') && (
 						<RecruitingSubnav currentPath={pathname} onNavigate={goToPath} />

@@ -10,6 +10,7 @@ export type AppDestination =
 	| 'network'
 	| 'opportunities'
 	| 'career'
+	| 'team'
 	| 'learn'
 	| 'settings'
 
@@ -41,6 +42,11 @@ export type AppTab =
 	| 'Extras'
 	| 'Network'
 	| 'Career Studio'
+	| 'Team Hub'
+	| 'Rate Card'
+	| 'Contract Check'
+	| 'Prospect Board'
+	| 'Client Board'
 	| 'Sign Up'
 	| 'Log In'
 
@@ -75,6 +81,12 @@ export const APP_ROUTES: readonly AppRouteDef[] = [
 
 	{ path: '/app/career', tab: 'Career Studio', destination: 'career' },
 	{ path: '/app/career/legacy-extras', tab: 'Extras', destination: 'career' },
+
+	{ path: '/app/team', tab: 'Team Hub', destination: 'team' },
+	{ path: '/app/team/rate-card', tab: 'Rate Card', destination: 'team' },
+	{ path: '/app/team/contract-check', tab: 'Contract Check', destination: 'team' },
+	{ path: '/app/team/prospects', tab: 'Prospect Board', destination: 'team' },
+	{ path: '/app/team/clients', tab: 'Client Board', destination: 'team' },
 
 	{ path: '/app/learn/nil-hub', tab: 'NIL Hub', destination: 'learn' },
 	{ path: '/app/learn/resources', tab: 'Resources', destination: 'learn' },
@@ -117,6 +129,7 @@ export const PRIMARY_NAV: readonly NavItem[] = [
 	{ destination: 'network', label: 'Network', path: '/app/network' },
 	{ destination: 'opportunities', label: 'Opportunities', path: '/app/opportunities/pipeline' },
 	{ destination: 'career', label: 'Career Studio', path: '/app/career' },
+	{ destination: 'team', label: 'Team Hub', path: '/app/team' },
 ]
 
 export const SECONDARY_NAV: readonly NavItem[] = [

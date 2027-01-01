@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import { sponsorSourceGroups } from '../../atlas/sources'
 import { ORG_TYPE_HINT, ORG_TYPE_LABEL, DEAL_TYPES } from '../../atlas/orgTypes'
 import type { AtlasOrgType } from '../../atlas/types'
+import { nonprofitSearchEnabled, stateFromArea } from '../../atlas/nonprofits'
+import NonprofitFinder from './NonprofitFinder'
 
 type Props = { area?: string; school?: string; sport?: string }
 
@@ -55,6 +57,7 @@ export default function SponsorSources({ area: areaProp, school, sport }: Props)
 							</div>
 						))}
 					</div>
+					{nonprofitSearchEnabled() && <NonprofitFinder defaultState={stateFromArea(area)} />}
 					<div>
 						<p className="eyebrow">Every kind of NIL pay to ask about</p>
 						<div className="mt-2 flex flex-wrap gap-1.5">

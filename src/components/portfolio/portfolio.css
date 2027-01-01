@@ -87,3 +87,13 @@
 @media print {
   .pf-reveal, .pf-in { opacity: 1 !important; transform: none !important; }
 }
+
+/* Saving the portfolio as a PDF: show every part at once and keep the brand colors. */
+@media print {
+  .pf-root { -webkit-print-color-adjust: exact; print-color-adjust: exact; border-radius: 0 !important; }
+  .pf-root .pf-reveal, .pf-root .pf-in { opacity: 1 !important; transform: none !important; animation: none !important; }
+  .pf-root .pf-hero { min-height: 0 !important; padding-top: 2.5rem !important; }
+  .pf-root nav[aria-label="Chapters"], .pf-root .pf-scrollcue, .pf-viewer { display: none !important; }
+  .pf-root .pf-chapter { break-inside: avoid-page; padding-top: 1.5rem !important; padding-bottom: 1.5rem !important; }
+  .pf-root video, .pf-root iframe { display: none !important; }
+}

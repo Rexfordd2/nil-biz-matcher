@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { navigate } from '../routes/RootRouter'
 import Atlas from '../components/atlas/Atlas'
 import AthletePortfolio from '../components/portfolio/AthletePortfolio'
 import PortfolioStudio from '../components/portfolio/PortfolioStudio'
+import PortfolioShare from '../components/portfolio/PortfolioShare'
 import type { PortfolioSettings } from '../types'
 import { buildPortfolioModel } from '../portfolio/model'
 import { SAMPLE_PORTFOLIO_ATHLETE } from '../portfolio/sampleAthlete'
@@ -21,6 +22,7 @@ export default function Showcase() {
 	const [view, setView] = useState<View>(viewFromUrl)
 	const [studio, setStudio] = useState<PortfolioSettings>(() => SAMPLE_PORTFOLIO_ATHLETE.portfolio || {})
 	const model = useMemo(() => buildPortfolioModel({ ...SAMPLE_PORTFOLIO_ATHLETE, portfolio: studio }, { minorsMode: false, owner: true, sample: true }), [studio])
+	const portfolioRef = useRef<HTMLDivElement>(null)
 
 	useEffect(() => {
 		const meta = document.createElement('meta')
@@ -67,7 +69,10 @@ export default function Showcase() {
 				) : (
 					<div className="space-y-4">
 						<PortfolioStudio value={studio} onChange={setStudio} fallbackColors={SAMPLE_PORTFOLIO_ATHLETE.mediaKit?.brandColors} demo />
-						<AthletePortfolio model={model} note="Example athlete. A made-up profile to show the portfolio style." />
+						<PortfolioShare publicModel={model} portfolioRef={portfolioRef} rawPortfolio={studio} demo />
+						<div ref={portfolioRef}>
+							<AthletePortfolio model={model} note="Example athlete. A made-up profile to show the portfolio style." />
+						</div>
 					</div>
 				)}
 			</main>

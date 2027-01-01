@@ -40,6 +40,20 @@ export type PortfolioSettings = {
 	primary?: string
 	secondary?: string
 	posts?: PortfolioPost[]
+	/** Words from coaches, trainers and teachers that the athlete adds. */
+	references?: PortfolioReference[]
+}
+
+/** A reference the athlete adds. It shows as shared by the athlete, not as checked. */
+export type PortfolioReference = {
+	id: string
+	/** The person's role, such as "Head coach" or "Strength coach". */
+	role: string
+	organization?: string
+	name?: string
+	/** The person agreed to have their name on the page. Never shown in minors' mode. */
+	namePublic?: boolean
+	quote: string
 }
 
 export type SupportContact = {
