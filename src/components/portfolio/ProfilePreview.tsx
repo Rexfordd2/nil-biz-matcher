@@ -1,17 +1,18 @@
 import { useMemo, useState } from 'react'
-import type { AthleteProfile } from '../../types'
+import type { AthleteProfile, PortfolioSettings } from '../../types'
 import PublicProfile from '../PublicProfile'
 import AthletePortfolio from './AthletePortfolio'
+import PortfolioStudio from './PortfolioStudio'
 import { buildPortfolioModel } from '../../portfolio/model'
 import { useFamilySettings } from '../../hooks/useFamilySettings'
 import { isMinorsModeOn } from '../../utils/familySettings'
 
 /** The public profile area: a lively portfolio page, or the printable one-page sheet. */
-export default function ProfilePreview({ athlete }: { athlete: AthleteProfile | null }) {
+export default function ProfilePreview({ athlete, onPortfolioChange }: { athlete: AthleteProfile | null; onPortfolioChange?: (next: PortfolioSettings) => void }) {
 	const [view, setView] = useState<'portfolio' | 'sheet'>('portfolio')
 	const [family] = useFamilySettings()
 	const minorsMode = isMinorsModeOn(family, athlete?.schoolLevel)
-	const model = useMemo(() => (athlete ? buildPortfolioModel(athlete, { minorsMode }) : null), [athlete, minorsMode])
+	const model = useMemo(() => (athlete ? buildPortfolioModel(athlete, { minorsMode, owner: true }) : null), [athlete, minorsMode])
 	if (!athlete || !model) return <PublicProfile athlete={athlete} />
 	return (
 		<div className="space-y-4">
@@ -28,6 +29,9 @@ export default function ProfilePreview({ athlete }: { athlete: AthleteProfile | 
 					{view === 'portfolio' ? 'A preview of the page brands and schools would see. It is not published.' : 'One page you can save as a PDF.'}
 				</span>
 			</div>
+			{view === 'portfolio' && onPortfolioChange && (
+				<PortfolioStudio value={athlete.portfolio || {}} onChange={onPortfolioChange} fallbackColors={athlete.mediaKit?.brandColors} minorsMode={minorsMode} />
+			)}
 			{minorsMode && view === 'portfolio' && (
 				<p className="no-print text-sm text-[#13203B]/75" data-testid="portfolio-minors-note">
 					Minors' mode is on: your city and social profile links are left off this page.

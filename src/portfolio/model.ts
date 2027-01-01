@@ -1,8 +1,25 @@
 import type { AthleteProfile } from '../types'
 import { getMinorSafeVisibility, getPublicAvailabilityLabels } from '../lib/publicProfilePrivacy'
 import { safeHref } from '../atlas/links'
+import { designTokens, hexColor, type DesignId, type DesignTokens } from './designs'
+import { cleanPosts, isDeviceVideo, parseVideoLink, type VideoLink } from './media'
 
-export type PortfolioStat = { label: string; value: string; /** Number to count up to, when the value starts with one. */ count?: number; suffix?: string; prefix?: string }
+export type PortfolioStat = {
+	label: string
+	value: string
+	/** Number to count up to, when the value starts with one. */
+	count?: number
+	suffix?: string
+	prefix?: string
+	/** Who checked the number, such as a coach, Vanta or a timing company. */
+	verifiedBy?: string
+}
+
+/** One photo or video on the page. Videos kept only on the athlete's device show on their own preview. */
+export type PortfolioMediaPost = { id: string; kind: 'photo' | 'video'; image?: string; video?: VideoLink; deviceSrc?: string; caption?: string }
+
+/** A line of proof, with where it came from. */
+export type PortfolioProof = { label: string; value: string; source: string }
 export type PortfolioSocial = { platform: string; handle: string; url?: string }
 export type PortfolioFilm = { label: string; url: string; platform: string }
 
@@ -17,8 +34,13 @@ export type PortfolioModel = {
 	heroImage?: string
 	gallery: string[]
 	logos: string[]
+	/** The athlete's main brand color as they chose it. */
 	accent: string
 	accentSoft: string
+	design: DesignId
+	tokens: DesignTokens
+	posts: PortfolioMediaPost[]
+	proof: PortfolioProof[]
 	stats: PortfolioStat[]
 	film: PortfolioFilm[]
 	focus?: string
@@ -57,18 +79,6 @@ export function safeImage(src: unknown): string | undefined {
 	return href && /^https:/i.test(href) ? href : undefined
 }
 
-function hexColor(c: unknown): string | undefined {
-	const s = typeof c === 'string' ? c.trim() : ''
-	if (/^#[0-9a-f]{6}$/i.test(s)) return s
-	if (/^#[0-9a-f]{3}$/i.test(s)) return `#${s[1]}${s[1]}${s[2]}${s[2]}${s[3]}${s[3]}`
-	return undefined
-}
-
-function withAlpha(hex: string, a: number): string {
-	const n = parseInt(hex.slice(1), 16)
-	return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${a})`
-}
-
 export function parseStatValue(value: string): Pick<PortfolioStat, 'count' | 'prefix' | 'suffix'> {
 	const m = value.match(/^([^\d-]{0,2})(-?\d+(?:\.\d+)?)(.{0,12})$/)
 	if (!m) return {}
@@ -87,10 +97,47 @@ function initialsOf(name: string): string {
 	)
 }
 
-export function buildPortfolioModel(a: AthleteProfile, opts: { minorsMode: boolean }): PortfolioModel {
+function buildPosts(a: AthleteProfile, owner: boolean, sample: boolean): PortfolioMediaPost[] {
+	const out: PortfolioMediaPost[] = []
+	for (const p of cleanPosts(a.portfolio?.posts)) {
+		const caption = clean(p.caption, 280)
+		if (p.kind === 'photo') {
+			// Drawn placeholder pictures are allowed only for the made-up demo athlete.
+			const image = safeImage(p.src) || (sample && /^data:image\/svg\+xml;base64,[a-z0-9+/=]+$/i.test(p.src) ? p.src : undefined)
+			if (image) out.push({ id: p.id, kind: 'photo', image, caption })
+		} else if (isDeviceVideo(p.src)) {
+			if (owner) out.push({ id: p.id, kind: 'video', deviceSrc: p.src, caption })
+		} else {
+			const video = parseVideoLink(p.src)
+			if (video) out.push({ id: p.id, kind: 'video', video, caption })
+		}
+	}
+	return out
+}
+
+function buildProof(a: AthleteProfile): PortfolioProof[] {
+	const out: PortfolioProof[] = []
+	for (const m of a.sportMetrics || []) {
+		const by = clean(m.verifiedBy, 40)
+		const label = clean(m.metricName, 40)
+		const value = clean(m.value, 24)
+		if (by && label && value) out.push({ label, value, source: `Verified by ${by}` })
+	}
+	const entries = a.trainingLog?.entries || []
+	if (entries.length) {
+		const minutes = entries.reduce((t, e) => t + (typeof e.durationMinutes === 'number' && e.durationMinutes > 0 ? e.durationMinutes : 0), 0)
+		out.push({ label: 'Training sessions logged', value: String(entries.length), source: 'NIL Roster training log' })
+		if (minutes > 0) out.push({ label: 'Hours trained', value: String(Math.round(minutes / 60)), source: 'NIL Roster training log' })
+	}
+	return out.slice(0, 6)
+}
+
+export function buildPortfolioModel(a: AthleteProfile, opts: { minorsMode: boolean; /** The athlete's own preview, which may show videos kept on their device. */ owner?: boolean; /** The made-up demo athlete. */ sample?: boolean }): PortfolioModel {
 	const shown = getMinorSafeVisibility(opts.minorsMode)
 	const name = clean(a.name, 80) || 'Athlete'
-	const accent = hexColor(a.mediaKit?.brandColors?.find(c => hexColor(c))) || DEFAULT_ACCENT
+	const brand = (a.mediaKit?.brandColors || []).map(hexColor).filter(Boolean) as string[]
+	const accent = hexColor(a.portfolio?.primary) || brand[0] || DEFAULT_ACCENT
+	const tokens = designTokens(a.portfolio?.design, accent, hexColor(a.portfolio?.secondary) || brand[1])
 	const p = a.physicalAttributes
 	const stats: PortfolioStat[] = []
 	if (p?.heightInches && p.heightInches > 0) stats.push({ label: 'Height', value: `${Math.floor(p.heightInches / 12)}'${p.heightInches % 12}"` })
@@ -98,7 +145,7 @@ export function buildPortfolioModel(a: AthleteProfile, opts: { minorsMode: boole
 	for (const m of (a.sportMetrics || []).slice(0, 6)) {
 		const label = clean(m.metricName, 40)
 		const value = clean(m.value, 24)
-		if (label && value) stats.push({ label, value, ...parseStatValue(value) })
+		if (label && value) stats.push({ label, value, ...parseStatValue(value), verifiedBy: clean(m.verifiedBy, 40) })
 	}
 	if (typeof a.social?.followers === 'number' && a.social.followers > 0) stats.push({ label: 'Followers', value: a.social.followers.toLocaleString('en-US'), count: a.social.followers })
 
@@ -117,7 +164,11 @@ export function buildPortfolioModel(a: AthleteProfile, opts: { minorsMode: boole
 		gallery: (a.mediaKit?.heroImages || []).slice(1).map(safeImage).filter(Boolean).slice(0, 6) as string[],
 		logos: (a.mediaKit?.logos || []).map(safeImage).filter(Boolean).slice(0, 8) as string[],
 		accent,
-		accentSoft: withAlpha(accent, 0.18),
+		accentSoft: tokens.accentSoft,
+		design: tokens.design,
+		tokens,
+		posts: buildPosts(a, Boolean(opts.owner), Boolean(opts.sample)),
+		proof: buildProof(a),
 		stats: stats.slice(0, 8),
 		film: (a.gameFilm || [])
 			.map(g => ({ label: clean(g.label, 60) || g.platform, url: safeHref(g.url) || '', platform: g.platform }))

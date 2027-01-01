@@ -20,6 +20,28 @@ export type MediaKit = {
 	externalDeckUrl?: string // optional link to a PDF or doc
 }
 
+/** A photo or video the athlete posted to their portfolio page. */
+export type PortfolioPost = {
+	id: string
+	kind: 'photo' | 'video'
+	/**
+	 * Photo: a web link or a resized picture the athlete uploaded.
+	 * Video: a web link (YouTube, Hudl, TikTok and so on), or "device:<id>" for a
+	 * video file kept only on the athlete's own device until video storage is on.
+	 */
+	src: string
+	caption?: string
+	createdAt: number
+}
+
+/** How the athlete's portfolio page looks, and what they posted to it. */
+export type PortfolioSettings = {
+	design?: string
+	primary?: string
+	secondary?: string
+	posts?: PortfolioPost[]
+}
+
 export type SupportContact = {
 	role:
 		| 'head_coach'
@@ -229,6 +251,8 @@ export type AthleteProfile = {
 	 * Optional media kit with visual brand assets and examples.
 	 */
 	mediaKit?: MediaKit
+	/** Portfolio page design, brand colors and posts. */
+	portfolio?: PortfolioSettings
 	/**
 	 * Extended support and personal context
 	 */

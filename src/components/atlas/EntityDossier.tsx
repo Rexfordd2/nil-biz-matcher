@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { dealTypesOf } from '../../atlas/orgTypes'
+import { entitySourceLinks } from '../../atlas/sources'
 import type { AtlasEntity, AtlasSocial } from '../../atlas/types'
 import { PLATFORM_LABEL, PLATFORM_MARK, displayDomain, mergeSocials, safeHref } from '../../atlas/links'
 import { applyOverride, loadOverride, saveOverride } from '../../atlas/overrides'
@@ -252,6 +254,26 @@ export default function EntityDossier({ entity: raw, onClose, onOpenNext }: Prop
 									<span className="block text-xs text-[#13203B]/60">Latest from them</span>
 									<span className="block truncate text-sm font-semibold text-[#13203B]">{preview?.posts[0]?.title || (status === 'loading' ? 'Reading their site…' : 'See news and posts')}</span>
 								</button>
+							</section>
+							{entity.kind === 'business' && dealTypesOf(entity).length > 0 && (
+								<section>
+									<p className="eyebrow">Deals this kind of group usually pays for</p>
+									<div className="mt-2 flex flex-wrap gap-1.5">
+										{dealTypesOf(entity).map(d => (
+											<span key={d} className="rounded-full border border-[#B08D57]/40 bg-[#B08D57]/10 px-2.5 py-1 text-xs text-[#13203B]">{d}</span>
+										))}
+									</div>
+								</section>
+							)}
+							<section>
+								<p className="eyebrow">Check them elsewhere</p>
+								<div className="mt-2 flex flex-wrap gap-2">
+									{entitySourceLinks(entity).map(l => (
+										<a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" title={l.note} className="rounded-full border border-[#E3D8C3] bg-[#FFFCF5] px-3 py-1.5 text-xs font-medium text-[#13203B] transition hover:border-[#B08D57]">
+											{l.label} ↗
+										</a>
+									))}
+								</div>
 							</section>
 							{entity.source === 'sample' && (
 								<p className="rounded-xl bg-[#F0E9DB] px-3 py-2 text-xs text-[#13203B]/70">This is an example to show the viewer. It isn't a partner or an open deal.</p>

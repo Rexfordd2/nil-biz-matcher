@@ -3,6 +3,7 @@ import type { CollegeProgram, ProgramLevel } from '../recruiting/programTypes'
 import type { RecruitingV2Contact } from '../recruiting/v2/types'
 import type { AtlasEntity, AtlasSignal, AtlasTone } from './types'
 import { mergeSocials, parseSocial, safeHref } from './links'
+import { inferOrgType } from './orgTypes'
 
 const FIT_TONE: Record<FitRating, AtlasTone> = {
 	'PERFECT FIT': 'positive',
@@ -70,6 +71,7 @@ export function fromBusiness(b: Business): AtlasEntity {
 		name: b.name,
 		subtitle: [b.category, level].filter(Boolean).join(' · ') || undefined,
 		category: b.category || undefined,
+		orgType: inferOrgType({ kind: 'business', category: b.category, name: b.name, level }),
 		level,
 		place: b.location || undefined,
 		...validLatLng(finite(b.coordinates?.latitude), finite(b.coordinates?.longitude)),
@@ -96,6 +98,7 @@ export function fromRecruitingContact(c: RecruitingV2Contact): AtlasEntity {
 		name: c.place.name,
 		subtitle: c.starred ? 'Starred school' : 'Saved school',
 		category: 'Recruiting',
+		orgType: 'school',
 		place: c.place.formattedAddress || undefined,
 		...validLatLng(finite(c.place.location?.lat), finite(c.place.location?.lng)),
 		socials: [],
@@ -118,6 +121,7 @@ export function fromProgram(p: CollegeProgram): AtlasEntity {
 		name: p.name,
 		subtitle: [p.sport, level, p.conference].filter(Boolean).join(' · '),
 		category: p.sport,
+		orgType: 'school',
 		level,
 		place,
 		...validLatLng(finite(p.location?.latitude), finite(p.location?.longitude)),

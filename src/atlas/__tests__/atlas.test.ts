@@ -61,10 +61,11 @@ describe('atlas adapters', () => {
 		expect(p).toMatchObject({ kind: 'school', level: 'NCAA D1', place: 'Columbus, OH', website: 'https://stateu.example/' })
 	})
 
-	it('sample entries all have https sites and map spots', () => {
+	it('sample entries have https sites (made-up examples have none) and map spots', () => {
 		for (const e of SAMPLE_ATLAS) {
 			expect(e.source).toBe('sample')
-			expect(e.website).toMatch(/^https:\/\//)
+			if (e.name.startsWith('Example:')) expect(e.website).toBeUndefined()
+			else expect(e.website).toMatch(/^https:\/\//)
 			expect(typeof e.lat).toBe('number')
 			expect(e.signals).toHaveLength(0)
 		}

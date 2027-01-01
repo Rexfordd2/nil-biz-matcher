@@ -1,5 +1,18 @@
 export type AtlasKind = 'business' | 'school'
 
+/** Who is behind a listing. Everything that isn't a school counts as a business or sponsor. */
+export type AtlasOrgType =
+	| 'brand'
+	| 'local-business'
+	| 'nonprofit'
+	| 'booster'
+	| 'alumni'
+	| 'collective'
+	| 'agency'
+	| 'event'
+	| 'open-call'
+	| 'school'
+
 export type AtlasSocialPlatform = 'instagram' | 'tiktok' | 'x' | 'youtube' | 'facebook' | 'linkedin' | 'threads' | 'other'
 
 export type AtlasSocial = {
@@ -20,6 +33,10 @@ export type AtlasEntity = {
 	/** Short line under the name: category, level or conference. */
 	subtitle?: string
 	category?: string
+	/** Who is behind it: brand, local business, nonprofit, booster club, alumni group, collective and so on. */
+	orgType?: AtlasOrgType
+	/** Kinds of NIL deals this kind of group usually pays for. */
+	dealTypes?: string[]
 	level?: string
 	place?: string
 	lat?: number

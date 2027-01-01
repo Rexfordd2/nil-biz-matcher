@@ -1,6 +1,8 @@
 import './atlas.css'
 import { Component, Suspense, lazy, useCallback, useMemo, useState, type ReactNode } from 'react'
-import type { AtlasEntity, AtlasKind } from '../../atlas/types'
+import type { AtlasEntity, AtlasKind, AtlasOrgType } from '../../atlas/types'
+import { ORG_TYPE_LABEL, orgTypeOf } from '../../atlas/orgTypes'
+import SponsorSources from './SponsorSources'
 import { SAMPLE_ATLAS } from '../../atlas/sample'
 import AtlasCard from './AtlasCard'
 import EntityDossier from './EntityDossier'
@@ -31,16 +33,19 @@ type Props = {
 	onFindSchools?: () => void
 	/** Always show the example entries (used on the demo page). */
 	sampleOnly?: boolean
+	/** The athlete's own area, school and sport, to aim the sponsor searches. */
+	hints?: { area?: string; school?: string; sport?: string }
 }
 
 type KindFilter = 'all' | AtlasKind
 
-export default function Atlas({ entities, onFindBusinesses, onFindSchools, sampleOnly }: Props) {
+export default function Atlas({ entities, onFindBusinesses, onFindSchools, sampleOnly, hints }: Props) {
 	const usingSample = sampleOnly || entities.length === 0
 	const all = usingSample ? SAMPLE_ATLAS : entities
 	const [kind, setKind] = useState<KindFilter>('all')
 	const [q, setQ] = useState('')
 	const [category, setCategory] = useState<string>('')
+	const [who, setWho] = useState<AtlasOrgType | ''>('')
 	const [view, setView] = useState<'map' | 'gallery'>('gallery')
 	const [openId, setOpenId] = useState<string | null>(null)
 	const [hoverId, setHoverId] = useState<string | null>(null)
@@ -49,6 +54,12 @@ export default function Atlas({ entities, onFindBusinesses, onFindSchools, sampl
 		() => ({ all: all.length, business: all.filter(e => e.kind === 'business').length, school: all.filter(e => e.kind === 'school').length }),
 		[all],
 	)
+
+	const whoCounts = useMemo(() => {
+		const m = new Map<AtlasOrgType, number>()
+		for (const e of all) if (e.kind === 'business') m.set(orgTypeOf(e), (m.get(orgTypeOf(e)) || 0) + 1)
+		return [...m.entries()].sort((a, b) => b[1] - a[1])
+	}, [all])
 
 	const chapters = useMemo(() => {
 		const m = new Map<string, number>()
@@ -60,11 +71,12 @@ export default function Atlas({ entities, onFindBusinesses, onFindSchools, sampl
 		const needle = q.trim().toLowerCase()
 		return all.filter(e => {
 			if (kind !== 'all' && e.kind !== kind) return false
+			if (who && orgTypeOf(e) !== who) return false
 			if (category && (e.category || 'Other') !== category) return false
 			if (!needle) return true
 			return [e.name, e.subtitle, e.place, e.category].some(v => v?.toLowerCase().includes(needle))
 		})
-	}, [all, kind, category, q])
+	}, [all, kind, who, category, q])
 
 	const open = shown.find(e => e.id === openId) || all.find(e => e.id === openId) || null
 	const step = useCallback(
@@ -89,7 +101,7 @@ export default function Atlas({ entities, onFindBusinesses, onFindSchools, sampl
 					<p className="text-[11px] font-semibold uppercase tracking-[.22em] text-[#D9BF8C]">The Atlas</p>
 					<h1 className="mt-2 font-serif text-[clamp(1.9rem,5vw,3rem)] font-semibold leading-[1.02] text-[#FBF7EE]">Know who you'd stand next to.</h1>
 					<p className="mt-3 max-w-xl text-[15px] leading-relaxed text-[#FBF7EE]/80">
-						Every business and school on one map. Open any of them to see their website, social accounts and latest news before you reach out.
+						Every business, sponsor and school on one map. Open any of them to see their website, social accounts and latest news before you reach out.
 					</p>
 					<div className="mt-5 flex flex-wrap gap-2 text-sm">
 						<span className="rounded-full bg-[#FBF7EE]/10 px-3 py-1 text-[#FBF7EE]">{counts.business} businesses</span>
@@ -114,9 +126,9 @@ export default function Atlas({ entities, onFindBusinesses, onFindSchools, sampl
 
 			<div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
 				<div className="flex flex-wrap gap-2" role="group" aria-label="Show">
-					<button type="button" className={chip(kind === 'all')} onClick={() => { setKind('all'); setCategory('') }}>All {counts.all}</button>
-					<button type="button" className={chip(kind === 'business')} onClick={() => { setKind('business'); setCategory('') }}>Businesses {counts.business}</button>
-					<button type="button" className={chip(kind === 'school')} onClick={() => { setKind('school'); setCategory('') }}>Schools {counts.school}</button>
+					<button type="button" aria-pressed={kind === 'all'} className={chip(kind === 'all')} onClick={() => { setKind('all'); setCategory('') }}>Both {counts.all}</button>
+					<button type="button" aria-pressed={kind === 'business'} className={chip(kind === 'business')} onClick={() => { setKind('business'); setCategory('') }}>Businesses only {counts.business}</button>
+					<button type="button" aria-pressed={kind === 'school'} className={chip(kind === 'school')} onClick={() => { setKind('school'); setCategory(''); setWho('') }}>Schools only {counts.school}</button>
 				</div>
 				<div className="flex gap-2">
 					<input
@@ -133,6 +145,20 @@ export default function Atlas({ entities, onFindBusinesses, onFindSchools, sampl
 					</div>
 				</div>
 			</div>
+
+			{kind !== 'school' && whoCounts.length > 1 && (
+				<div className="-mx-1 flex items-center gap-1.5 overflow-x-auto px-1 pb-1" role="group" aria-label="Who is paying">
+					<span className="shrink-0 pr-1 text-xs font-medium text-[#13203B]/55">Who's paying</span>
+					<button type="button" aria-pressed={who === ''} onClick={() => setWho('')} className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition ${who === '' ? 'bg-[#B08D57] text-[#13203B]' : 'bg-[#F0E9DB] text-[#13203B]/80 hover:bg-[#E3D8C3]'}`}>
+						Everyone
+					</button>
+					{whoCounts.map(([t, n]) => (
+						<button key={t} type="button" aria-pressed={who === t} onClick={() => setWho(w => (w === t ? '' : t))} className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium transition ${who === t ? 'bg-[#B08D57] text-[#13203B]' : 'bg-[#F0E9DB] text-[#13203B]/80 hover:bg-[#E3D8C3]'}`}>
+							{ORG_TYPE_LABEL[t]} {n}
+						</button>
+					))}
+				</div>
+			)}
 
 			{chapters.length > 1 && (
 				<nav aria-label="Categories" className="atlas-index -mx-1 flex gap-1 overflow-x-auto px-1 pb-1">
@@ -173,6 +199,8 @@ export default function Atlas({ entities, onFindBusinesses, onFindSchools, sampl
 					)}
 				</div>
 			</div>
+
+			<SponsorSources area={hints?.area} school={hints?.school} sport={hints?.sport} />
 
 			<Contained resetKey={openId} fallback={null}>
 				<EntityDossier entity={open} onClose={() => setOpenId(null)} onOpenNext={shown.length > 1 ? step : undefined} />

@@ -3,6 +3,7 @@ import { displayDomain } from '../../atlas/links'
 import { useAtlasPreview } from '../../atlas/useAtlasPreview'
 import { useInView } from '../../atlas/useInView'
 import { EntityCover, EntityLogo } from './EntityArt'
+import { ORG_TYPE_ONE, orgTypeOf } from '../../atlas/orgTypes'
 
 const TONE: Record<string, string> = {
 	positive: 'bg-[#2F5D46]/12 text-[#2F5D46] border-[#2F5D46]/25',
@@ -34,7 +35,7 @@ export default function AtlasCard({ entity, selected, index = 0, onOpen, onHover
 			<div className="relative">
 				<EntityCover entity={entity} image={preview?.image} className={status === 'loading' ? 'atlas-shimmer' : ''} />
 				<span className="absolute left-3 top-3 rounded-full bg-[#FFFCF5]/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[.14em] text-[#13203B]">
-					{entity.kind === 'school' ? 'School' : 'Business'}
+					{ORG_TYPE_ONE[orgTypeOf(entity)]}
 				</span>
 				{entity.fitLabel && (
 					<span className={`absolute right-3 top-3 rounded-full border px-2.5 py-1 text-[11px] font-semibold backdrop-blur ${toneClass(entity.fitTone)} bg-[#FFFCF5]/90`}>
