@@ -8,7 +8,8 @@
 -- Safe to run more than once.
 -- ============================================================================
 
-CREATE EXTENSION IF NOT EXISTS pg_trgm;
+-- Supabase keeps extensions in their own schema, not public.
+CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA extensions;
 
 CREATE TABLE IF NOT EXISTS public.nonprofit_orgs (
   ein text PRIMARY KEY CHECK (ein ~ '^[0-9]{9}$'),
@@ -33,7 +34,7 @@ ALTER TABLE public.nonprofit_orgs ENABLE ROW LEVEL SECURITY;
 
 CREATE INDEX IF NOT EXISTS idx_nonprofit_orgs_state_city ON public.nonprofit_orgs (state, city);
 CREATE INDEX IF NOT EXISTS idx_nonprofit_orgs_ntee ON public.nonprofit_orgs (ntee_code);
-CREATE INDEX IF NOT EXISTS idx_nonprofit_orgs_name_trgm ON public.nonprofit_orgs USING gin (name gin_trgm_ops);
+CREATE INDEX IF NOT EXISTS idx_nonprofit_orgs_name_trgm ON public.nonprofit_orgs USING gin (name extensions.gin_trgm_ops);
 
 -- Public IRS data: readable by everyone, no write policies at all.
 DROP POLICY IF EXISTS nonprofit_orgs_read_all ON public.nonprofit_orgs;
